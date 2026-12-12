@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from './site.mjs';
 
 async function fakeClipboard(page, deny = false) {
@@ -78,4 +79,37 @@ test.describe('com GA4 configurado', () => {
       }]]);
     });
   }
+});
+
+test.describe('contato sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+
+  test('mantém os endereços legíveis quando o proxy protege os três links', async ({ page, directory }) => {
+    for (const [path, translated, at] of [
+      ['/pt/software-sob-medida/', 'contato', 'arroba'],
+      ['/en/it-consulting/', 'contact', 'at'],
+    ]) {
+      const html = readFileSync(directory + path + 'index.html', 'utf8');
+      const protectedHtml = html.replaceAll(/href="mailto:[^"]+"/g, 'href="/cdn-cgi/l/email-protection#masked"')
+        .replaceAll(/>(\w+@knebel\.inf\.br)</g, '><span class="__cf_email__" data-cfemail="masked">[email protected]</span><');
+      await page.route('**' + path, route => route.fulfill({ contentType: 'text/html', body: protectedHtml }));
+      await page.goto(path);
+      const contact = page.locator('#contato');
+      await expect(contact.locator('[data-cfemail]')).toHaveCount(3);
+      const visible = await contact.innerText();
+      for (const local of [translated, 'francisco', 'norberto']) {
+        expect(visible).toContain(`${local} [${at}] knebel.inf.br`);
+      }
+      await expect(contact.locator('a[data-email]:visible')).toHaveCount(0);
+      await expect(contact.getByRole('button')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+  });
+
+  test('mantém os mailto e esconde as alternativas com os links originais', async ({ page }) => {
+    await page.goto('/pt/');
+    const contact = page.locator('#contato');
+    await expect(contact.locator('a[href^="mailto:"]:visible')).toHaveCount(3);
+    expect(await contact.innerText()).not.toContain('[arroba]');
+  });
 });
