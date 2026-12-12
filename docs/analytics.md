@@ -86,6 +86,7 @@ npm run --silent campanha -- pt software linkedin social
 npm run --silent campanha -- pt calculator linkedin social
 npm run --silent campanha -- en consulting partners referral
 npm run --silent campanha -- pt support newsletter email
+npm run --silent campanha -- en calculator print qr
 ```
 
 O segundo comando gera este link.
@@ -96,12 +97,14 @@ https://knebel.inf.br/pt/software-sob-medida/?utm_source=linkedin&utm_medium=soc
 
 | Parâmetro | Valores reconhecidos |
 | --- | --- |
-| `utm_source` | `linkedin`, `instagram`, `facebook`, `google`, `whatsapp`, `newsletter`, `partners`, `parceiros` |
+| `utm_source` | `linkedin`, `instagram`, `facebook`, `google`, `whatsapp`, `newsletter`, `partners`, `parceiros`, `print` |
 | `utm_medium` | `social`, `email`, `referral`, `organic`, `cpc`, `qr` |
 | `utm_campaign` | `software`, `consultoria`, `consulting`, `suporte`, `support`, `automacao`, `automation`, `institucional` |
 
 Escolher a página pelo identificador abaixo. O programa usa a rota cadastrada no
 site e define a campanha conforme o idioma. A mídia deve representar o canal real.
+O [kit de divulgação](aquisicao.md#kit-de-divulgação-em-português-e-inglês) usa
+`print` e `qr` para separar as leituras de material impresso dos links digitais.
 
 | Página | Campanha para `pt` | Campanha para `en` |
 | --- | --- | --- |
