@@ -7,6 +7,11 @@ import config from '../astro.config.mjs';
 import { checkHttps } from './verificar-https.mjs';
 
 const site = new URL(config.site);
+const contentTypes = {
+  css: ['text/css'],
+  js: ['text/javascript', 'application/javascript'],
+  woff2: ['font/woff2', 'application/font-woff2'],
+};
 
 export async function checkPublication({ directory = 'dist', request = fetch } = {}) {
   const files = globSync('**/index.html', { cwd: directory });
@@ -15,6 +20,7 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
   const errors = [];
   const icons = globSync('marca/*.png', { cwd: directory });
   const images = new Set(icons.map(file => new URL(file, site).href));
+  const assets = new Set();
   let checked = 0;
 
   async function check(url, verify) {
@@ -57,6 +63,7 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     const path = missing ? 'pagina-inexistente-de-teste/' : file.replace(/index\.html$/, '');
     const expected = metadata(local(file));
     if (expected['og:image']) images.add(expected['og:image']);
+    for (const asset of expected.recursos) assets.add(asset);
     await check(new URL(path, site), async response => {
       requireStatus(response, missing ? 404 : 200);
       if (!missing && /\b(noindex|none)\b/i.test(response.headers.get('x-robots-tag') ?? '')) {
@@ -64,8 +71,24 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
       }
       const actual = metadata(await response.text());
       const keys = new Set([...Object.keys(expected), ...Object.keys(actual)]);
-      const changed = [...keys].filter(key => actual[key] !== expected[key]);
+      const changed = [...keys].filter(key => JSON.stringify(actual[key]) !== JSON.stringify(expected[key]));
       if (changed.length) throw new Error('diferenças em ' + changed.join(', '));
+    });
+  }
+
+  // Only request hashed paths from the local HTML. Never execute code returned by the CDN.
+  for (const asset of assets) {
+    const url = new URL(asset, site);
+    const types = contentTypes[url.pathname.split('.').at(-1)];
+    if (url.origin !== site.origin || !url.pathname.startsWith('/_astro/') || !types) {
+      throw new Error('Recurso não reconhecido no build local.');
+    }
+    await check(url, async response => {
+      requireStatus(response, 200);
+      const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+      if (!types.includes(type)) throw new Error('esperava ' + types.join(' ou '));
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (!readFileSync(directory + url.pathname).equals(bytes)) throw new Error('conteúdo diferente do build');
     });
   }
 
