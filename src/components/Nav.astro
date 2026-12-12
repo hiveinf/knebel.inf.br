@@ -1,17 +1,19 @@
 ---
 import type { UI } from '../i18n/types';
 import { languages, type Lang } from '../i18n/index';
+import { locales, pagePath, type Page } from '../i18n/routes';
 
 interface Props {
+  page?: Page;
   t: UI['nav'];
   lang: Lang;
 }
 
-const { t, lang } = Astro.props;
+const { t, lang, page = 'home' } = Astro.props;
 ---
 
 <nav>
-  <a href={`/${lang}/`} class="brand">
+  <a href={pagePath('home', lang)} class="brand">
     <img src="/favicon.svg" width="44" height="36" alt="" />
     Knebel &amp; Knebel
   </a>
@@ -27,7 +29,7 @@ const { t, lang } = Astro.props;
     {languages.map((code) => (
       code === lang
         ? <span aria-current="page">{code}</span>
-        : <a href={`/${code}/`} hreflang={code} aria-label={t.switchTo}>{code}</a>
+        : <a href={pagePath(page, code)} hreflang={locales[code]} aria-label={t.switchTo}>{code}</a>
     ))}
   </div>
 </nav>
