@@ -1,5 +1,6 @@
 ---
 import ContactLink from './ContactLink.astro';
+import { landscape, srcset } from '../lib/images';
 import type { UI } from '../i18n/types';
 
 interface Props {
@@ -23,7 +24,12 @@ const { t } = Astro.props;
       </a>
     </div>
   </div>
-  <img src="/observatorio.webp" width="1774" height="887" alt="" fetchpriority="high" />
+  <img
+    src={landscape.source}
+    srcset={srcset(landscape)}
+    sizes="(max-width: 48rem) min(170vw, 60rem), 100vw"
+    width="1774" height="887" alt="" fetchpriority="high"
+  />
 </section>
 
 <style>
