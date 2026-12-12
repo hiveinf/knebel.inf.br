@@ -73,6 +73,32 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    aceite e recusa. [Vincular o Search Console ao fluxo da Web](https://support.google.com/analytics/answer/10737381?hl=pt-BR)
    do mesmo site. O SEO e o contato por e-mail funcionam com o GA4 desligado.
 
+### Conferência do domínio após cada publicação
+
+A partir da entrega do verificador, usar a revisão efetivamente publicada. Rodar
+`npm run build` com a mesma variável pública de Analytics usada no deploy e depois
+`npm run verificar:publicacao`. Na configuração inicial, deixar o ID ausente.
+O comando `npm test` sempre recria `dist/` sem ID. Se o fluxo for ativado, gerar o
+build esperado novamente antes de comparar.
+
+O verificador faz apenas requisições de leitura. Não executa JavaScript, não envia
+eventos e não segue redirecionamentos para outros domínios. Ele retorna um código de
+erro se encontrar divergências. Os testes de PR usam respostas simuladas para não
+depender da publicação anterior.
+
+| Sinal | Como investigar |
+| --- | --- |
+| HTTP 404 em uma rota prevista ou cartão social | Conferir a revisão publicada pelo Pages, o caminho, as letras maiúsculas e o cache do proxy. |
+| Título, idioma, canonical ou cartão divergente | Comparar o HTML entregue com o arquivo de `dist/`. Conferir cache e transformações do proxy. |
+| Analytics divergente | Conferir o ID público do build e se há outra tag injetada por fora do site. Em caso de ativação imprevista, retirar a variável, republicar e conferir de novo. |
+| Sitemap ou indexação | Conferir o XML, o cabeçalho `X-Robots-Tag` e as regras de Googlebot e Bingbot. O [Cloudflare pode acrescentar regras](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) para outros robôs. Preservar as preferências da empresa. |
+| URL inexistente responde 200 | Verificar se o proxy ou a hospedagem está substituindo o 404 por uma página inicial. A resposta deve manter o status 404 e mostrar as opções de navegação. |
+| HTTP ou `www` perde a campanha | Conferir a passagem para HTTPS e para o domínio principal. O teste aceita 301 ou 308 e verifica o caminho e a consulta em cada destino. |
+
+Depois, testar em navegador a escolha de idioma, os destinos de e-mail após o
+processamento pelo proxy e, se ativado, o consentimento. A conferência por HTTP
+não mede a indexação pelo Google nem a entrega de uma mensagem.
+
 ## Primeiras ações de divulgação
 
 Nas semanas 2 a 4, o responsável pelo conteúdo pode testar uma ação por serviço.
