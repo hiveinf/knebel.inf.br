@@ -4,47 +4,39 @@ export const en: UI = {
   nav: {
     services: 'Services',
     contact: 'Contact',
-    cta: 'Get in touch',
-    switchTo: 'Switch to Portuguese',
+    switchTo: 'PT - Switch to Portuguese',
   },
   a11y: {
     skipToContent: 'Skip to content',
   },
   hero: {
-    label: 'Development · Consulting · Support',
-    title: 'Technology that transforms businesses.',
-    brand: 'Knebel & Knebel.',
-    description:
-      'We build custom software, provide IT consulting and technical support for businesses and individuals. Remote service across Brazil.',
-    ctaPrimary: 'See our services',
-    ctaSecondary: 'or get in touch',
+    title: 'Technology',
+    emphasis: 'built for you',
+    description: 'We build software and provide IT consulting and technical support for businesses and individuals across Brazil.',
+    ctaPrimary: 'Get in touch',
+    ctaSecondary: 'View services',
   },
   services: {
-    label: 'What we do',
     heading: 'Services',
     items: [
       {
-        emoji: '💻',
-        title: 'Software Development',
-        description: 'Custom systems, apps and websites built for your business.',
+        title: 'Software development',
+        description: 'We build websites, apps and systems that fit the way your business works.',
       },
       {
-        emoji: '🔧',
-        title: 'IT Consulting',
-        description: 'Technology strategy and infrastructure to help you grow safely.',
+        title: 'IT consulting',
+        description: 'We assess your infrastructure and help you choose the right tools for your team.',
       },
       {
-        emoji: '🎓',
-        title: 'Support & Training',
-        description: 'Specialized technical support and IT training.',
+        title: 'Support and training',
+        description: 'We troubleshoot technical issues and teach you how to use your software and equipment.',
       },
     ],
   },
   contact: {
-    label: 'Get in touch',
-    heading: 'Contact',
-    description: 'Remote service. We will get back to you shortly.',
-    general: 'General email',
+    heading: 'Let’s',
+    emphasis: 'talk.',
+    description: 'Based in Ijuí, RS, we serve clients remotely throughout Brazil.',
     email: 'contact@knebel.inf.br',
   },
 };

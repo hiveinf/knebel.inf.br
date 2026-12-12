@@ -9,84 +9,74 @@ const { t } = Astro.props;
 ---
 
 <section class="services" id="servicos">
-  <div class="services-inner">
-    <p class="section-label">{t.label}</p>
-    <h2 class="services-heading">{t.heading}</h2>
-    <div class="services-grid">
-      {t.items.map((service) => (
-        <div class="service-card">
-          <span class="service-emoji" aria-hidden="true">{service.emoji}</span>
-          <h3>{service.title}</h3>
-          <p>{service.description}</p>
-        </div>
-      ))}
-    </div>
-  </div>
+  <h2>{t.heading}<span>.</span></h2>
+  <ol>
+    {t.items.map((service, index) => (
+      <li>
+        <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <h3>{service.title}</h3>
+        <p>{service.description}</p>
+      </li>
+    ))}
+  </ol>
 </section>
 
 <style>
   .services {
-    padding: 5rem 1.5rem;
-    border-top: 1px solid rgba(3, 105, 161, 0.08);
+    width: var(--content);
+    margin: auto;
+    padding-block: clamp(4rem, 7vw, 8rem);
   }
 
-  .services-inner {
-    max-width: 1100px;
-    margin: 0 auto;
+  .services h2 span {
+    color: var(--sun);
   }
 
-  .section-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.25rem;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 0.5rem;
+  .services ol {
+    list-style: none;
+    margin-top: 3rem;
   }
 
-  .services-heading {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--color-text);
-    letter-spacing: -0.03em;
-    margin-bottom: 2.5rem;
-  }
-
-  .services-grid {
+  .services li {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: 1fr 6fr 5fr;
+    gap: 1rem;
+    padding-block: 2rem;
+    align-items: baseline;
+    border-top: 1px solid var(--rule);
   }
 
-  .service-card {
-    background: var(--color-card-bg);
-    border: 1px solid rgba(3, 105, 161, 0.1);
-    border-radius: 12px;
-    padding: 1.75rem;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  .services li span {
+    font: italic 500 1.3rem 'Newsreader Variable', Georgia, serif;
+    color: var(--blue);
   }
 
-  .service-emoji {
-    font-size: 1.75rem;
-    display: block;
-    margin-bottom: 0.875rem;
+  .services h3 {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-weight: 550;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
   }
 
-  .service-card h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-bottom: 0.5rem;
+  .services p {
+    max-width: 30rem;
+    font-size: 1.05rem;
+    line-height: 1.55;
   }
 
-  .service-card p {
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
+  @media (max-width: 48rem) {
+    .services ol {
+      margin-top: 2rem;
+    }
 
-  @media (max-width: 768px) {
-    .services-grid {
-      grid-template-columns: 1fr;
+    .services li {
+      grid-template-columns: 2rem 1fr;
+      padding-block: 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .services p {
+      grid-column: 2;
     }
   }
 </style>

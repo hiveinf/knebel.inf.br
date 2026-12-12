@@ -4,35 +4,26 @@ const year = new Date().getFullYear();
 
 <footer>
   <div class="footer-inner">
-    <span class="footer-name">© {year} Knebel &amp; Knebel LTDA</span>
-    <span class="footer-cnpj">CNPJ 43.442.156/0001-35</span>
+    <span>© {year} Knebel &amp; Knebel LTDA</span>
+    <span>CNPJ 43.442.156/0001-35</span>
   </div>
 </footer>
 
 <style>
   footer {
-    background: var(--color-footer-bg);
-    padding: 1.25rem 1.5rem;
+    background: var(--ink);
+    color: #c9d5ee;
   }
 
   .footer-inner {
-    max-width: 1100px;
-    margin: 0 auto;
+    width: var(--content);
+    margin: auto;
+    border-top: 1px solid #ffffff40;
+    padding-block: 1.75rem;
     display: flex;
     justify-content: space-between;
-    align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
-  }
-
-  .footer-name {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: white;
-  }
-
-  .footer-cnpj {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
   }
 </style>
