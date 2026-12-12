@@ -43,21 +43,21 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
 
 ## Antes e depois de publicar
 
-1. **Responsável pelo domínio.** Verificar a [propriedade de domínio no Search Console](https://support.google.com/webmasters/answer/9008080?hl=pt-BR).
+1. **O responsável pelo domínio** deve verificar a [propriedade de domínio no Search Console](https://support.google.com/webmasters/answer/9008080?hl=pt-BR).
    Há um TXT de verificação do Google no DNS. Confirmar o acesso à propriedade correta
    antes de alterar registros. Exportar, se disponíveis, os 28 dias anteriores de
    consultas, páginas, países e dispositivos. Registrar a data de cada publicação.
-2. **Infraestrutura.** Em 12/12, `http://knebel.inf.br/pt/` respondeu 200.
+2. **A equipe de infraestrutura** deve conferir a entrada em HTTP. Em 12/12, `http://knebel.inf.br/pt/` respondeu 200.
    Configurar um redirecionamento permanente para HTTPS preservando caminho e consulta.
    Conferir [Enforce HTTPS no Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
    e, se o proxy encerrar a conexão, a [regra no Cloudflare](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/).
    Limitar a mudança aos hosts do site se houver outros serviços na zona. Testar
    HTTP e HTTPS, com e sem `www`, até chegar a uma única URL HTTPS sem loop.
-3. **Engenharia.** Rodar `npm ci`, `npx playwright install chromium --only-shell` e
+3. **A equipe de engenharia** deve rodar `npm ci`, `npx playwright install chromium --only-shell` e
    `npm test` com Node 24. Verificar no domínio publicado a resposta 200 das páginas,
    o 404 de uma URL inexistente, as âncoras, a navegação por teclado e cada destino
    de e-mail. O Cloudflare pode reescrever esses links após o build.
-4. **SEO.** Conferir [robots.txt](https://knebel.inf.br/robots.txt) e
+4. **O responsável por SEO** deve conferir [robots.txt](https://knebel.inf.br/robots.txt) e
    [enviar o sitemap](https://support.google.com/webmasters/answer/7451001?hl=pt-BR)
    em `https://knebel.inf.br/sitemap.xml`. Esperar oito URLs após o PR 2. Usar a
    [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
@@ -66,10 +66,27 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    [versões de idioma](https://developers.google.com/search/docs/specialty/international/localized-versions)
    e conferir marcação no [validador Schema.org](https://validator.schema.org/) e
    no [teste de pesquisa aprimorada](https://search.google.com/test/rich-results).
-5. **Responsável pelo Analytics.** Antes de ativar, validar a finalidade, o texto
-   de privacidade e as configurações de dados da propriedade. Só liberar após testar
+5. **O responsável pelo Analytics** deve seguir o [guia do GA4](analytics.md).
+   Antes de ativar, validar a finalidade, o texto de privacidade e as configurações
+   de dados da propriedade. Só liberar após testar
    aceite e recusa. [Vincular o Search Console ao fluxo da Web](https://support.google.com/analytics/answer/10737381?hl=pt-BR)
    do mesmo site. O SEO e o contato por e-mail funcionam com o GA4 desligado.
+
+## Primeiras ações de divulgação
+
+Nas semanas 2 a 4, o responsável pelo conteúdo pode testar uma ação por serviço.
+Usar canais em que a empresa já tenha presença e registrar data, idioma e destino.
+Os parâmetros de cada teste seguem o [guia de campanhas](analytics.md#4-identificar-campanhas-externas).
+
+| Público | Conteúdo a testar | Origem, mídia e campanha |
+| --- | --- | --- |
+| Pessoas que coordenam operações | Publicar no LinkedIn um exemplo de como estimar o custo de redigitar pedidos. Apontar para software sob medida. | `linkedin`, `social`, `software` |
+| Gestores em fase de compra | Oferecer a parceiros uma comparação de custos de migração para referenciar em conteúdo pertinente. Apontar para consultoria. | `parceiros`, `referral`, `consultoria` |
+| Pessoas que pedem ajuda com programas | Em uma newsletter com assinantes, mostrar como descrever um problema sem enviar dados pessoais. Apontar para suporte. | `newsletter`, `email`, `suporte` |
+
+Se um canal não existir, escolher outro já usado pelo público e ajustar a origem.
+Acompanhar pedidos por canal antes de ampliar a divulgação. Não atribuir diferenças
+entre serviços só ao canal, pois público, assunto e destino também variam.
 
 ## Medir o que traz clientes
 
@@ -77,7 +94,7 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
 | --- | --- | --- |
 | Aparecemos para a necessidade certa? | Search Console, impressões e cliques por consulta e página. Separar buscas pela marca. CTR = cliques / impressões. | Se a URL não aparece, verificar indexação e links. Se aparece com baixo CTR para a mesma posição e dispositivo, testar título e descrição. |
 | A visita gera intenção de contato? | GA4 após ativação, sessões com clique no e-mail / sessões da página de entrada. Separar canal, idioma e serviço. | Se há sessões e poucos cliques, conferir o link, a clareza do exemplo e a chamada para contato no celular. |
-| O pedido vira trabalho? | Comercial, novos contatos qualificados, propostas e contratos por serviço. Taxa de fechamento = contratos / oportunidades qualificadas da mesma coorte. | Se há cliques e poucos pedidos, testar o e-mail e perguntar ao cliente como chegou até nós. Se há pedidos incompatíveis, explicitar escopo e público. |
+| O pedido vira trabalho? | Comercial, novos contatos qualificados, propostas e contratos por serviço. Taxa de fechamento = contratos / oportunidades qualificadas do mesmo período de entrada. | Se há cliques e poucos pedidos, testar o e-mail e perguntar ao cliente como chegou até nós. Se há pedidos incompatíveis, explicitar escopo e público. |
 
 Um clique em `mailto:` pode só abrir o programa de e-mail. Contatos por cópia do
 endereço também podem chegar sem um clique. Registrar mensalmente apenas totais
@@ -87,19 +104,19 @@ GA4. As populações diferem por consentimento, bloqueadores e atribuição.
 
 ## Rotina de 90 dias
 
-- **Primeira semana.** Revisar cobertura, erros de rastreamento e entrega dos e-mails.
+- **Na primeira semana**, revisar cobertura, erros de rastreamento e entrega dos e-mails.
   Comparar o desempenho móvel antes e depois da ativação. Para os
   [Core Web Vitals](https://web.dev/articles/vitals), buscar LCP até 2,5 s,
   INP até 200 ms e CLS até 0,1 no percentil 75. Sem dados de campo suficientes,
   registrar medições de laboratório separadamente.
-- **Dia 30.** Comparar 28 dias completos com o período anterior disponível.
+- **No dia 30**, comparar 28 dias completos com o período anterior disponível.
   Se faltar histórico, usar a primeira janela como referência. Definir com o
   comercial uma meta mensal de contatos qualificados compatível com a capacidade
   de atendimento. Em amostras pequenas, mostrar as contagens e ampliar a janela.
-- **Dia 60.** Priorizar a página com oportunidade comprovada. Mudar uma coisa por
+- **No dia 60**, priorizar a página com oportunidade comprovada. Mudar uma coisa por
   vez, registrar hipótese e data. Transformar uma pergunta recorrente em exemplo
   prático e apontar para o serviço pertinente. Solicitar autorização antes de
   publicar um caso real ou buscar um link de referência de um cliente.
-- **Dia 90.** Comparar consultas, contatos qualificados e contratos por serviço
+- **No dia 90**, comparar consultas, contatos qualificados e contratos por serviço
   com a referência. Manter ou reverter o teste conforme a qualidade dos pedidos.
   Repetir mensalmente. Não interpretar uma oscilação de posição como venda.

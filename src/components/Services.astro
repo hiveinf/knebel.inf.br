@@ -17,7 +17,7 @@ const { t, lang } = Astro.props;
       <img src={`/servicos/${id}.webp`} width="350" height="350" alt="" loading="lazy" />
       <div>
         <h2>
-          <a href={pagePath(id, lang)}>
+          <a href={pagePath(id, lang)} data-service={id}>
             {t.items[id].title}<span aria-hidden="true">&nbsp;→</span>
           </a>
         </h2>

@@ -1,4 +1,9 @@
 ---
+interface Props {
+  settingsLabel?: string;
+}
+
+const { settingsLabel } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -6,6 +11,7 @@ const year = new Date().getFullYear();
   <slot />
   <div class="footer-inner">
     <span>© {year} Knebel &amp; Knebel LTDA</span>
+    {settingsLabel && <button type="button" aria-controls="analytics" hidden>{settingsLabel}</button>}
     <span>CNPJ 43.442.156/0001-35</span>
   </div>
 </footer>
@@ -14,6 +20,16 @@ const year = new Date().getFullYear();
   footer {
     background: var(--ink);
     color: #c9d5ee;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
   }
 
   .footer-inner {
