@@ -72,7 +72,19 @@ O GA4 também pode registrar eventos de sistema como início de sessão e engaja
 
 ## 4. Identificar campanhas externas
 
-Publicar o link direto no idioma do cliente. Este link identifica uma postagem no LinkedIn.
+Gerar o endereço localmente, na raiz do repositório, com Node 24. A ordem dos
+argumentos é idioma, página, origem e mídia. O comando só imprime a URL. Ele
+funciona com a coleta desligada e não publica a campanha.
+
+```sh
+npm run --silent campanha -- --help
+npm run --silent campanha -- pt software linkedin social
+npm run --silent campanha -- pt calculator linkedin social
+npm run --silent campanha -- en consulting partners referral
+npm run --silent campanha -- pt support newsletter email
+```
+
+O segundo comando gera este link.
 
 ```text
 https://knebel.inf.br/pt/software-sob-medida/?utm_source=linkedin&utm_medium=social&utm_campaign=software
@@ -82,12 +94,23 @@ https://knebel.inf.br/pt/software-sob-medida/?utm_source=linkedin&utm_medium=soc
 | --- | --- |
 | `utm_source` | `linkedin`, `instagram`, `facebook`, `google`, `whatsapp`, `newsletter`, `partners`, `parceiros` |
 | `utm_medium` | `social`, `email`, `referral`, `organic`, `cpc`, `qr` |
-| `utm_campaign` | `software`, `consultoria`, `consulting`, `suporte`, `support`, `institucional` |
+| `utm_campaign` | `software`, `consultoria`, `consulting`, `suporte`, `support`, `automacao`, `automation`, `institucional` |
+
+Escolher a página pelo identificador abaixo. O programa usa a rota cadastrada no
+site e define a campanha conforme o idioma. A mídia deve representar o canal real.
+
+| Página | Campanha para `pt` | Campanha para `en` |
+| --- | --- | --- |
+| `home` | `institucional` | `institucional` |
+| `software` | `software` | `software` |
+| `consulting` | `consultoria` | `consulting` |
+| `support` | `suporte` | `support` |
+| `calculator` | `automacao` | `automation` |
 
 Os valores são convertidos para minúsculas e mapeados para os
 [campos de campanha do GA4](https://developers.google.com/analytics/devguides/collection/ga4/reference/config).
 Outros valores são ignorados. Para incluir uma campanha, atualizar a lista em
-[`ga4.ts`](../src/scripts/ga4.ts), o teste e esta tabela. Não usar UTMs em links
+[`campaigns.ts`](../src/lib/campaigns.ts), o teste e esta tabela. Não usar UTMs em links
 internos nem incluir [dados pessoais](https://support.google.com/analytics/answer/6366371)
 em URLs. Se o visitante trocar de página antes do aceite, a primeira origem pode
 se perder. Não guardamos um histórico de navegação anterior à escolha.

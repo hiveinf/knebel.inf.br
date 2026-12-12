@@ -1,23 +1,11 @@
+import { campaignFields } from '../lib/campaigns';
+
 declare global {
   interface Window {
     dataLayer: IArguments[];
     gtag: (...args: unknown[]) => void;
     [key: `ga-disable-${string}`]: boolean;
   }
-}
-
-// Map only the campaign vocabulary we publish. Never forward arbitrary URL values.
-function campaign() {
-  const params = new URLSearchParams(location.search);
-  function approved(key: string, values: string[]) {
-    const value = params.get(key)?.toLowerCase();
-    return value && values.includes(value) ? value : undefined;
-  }
-  return {
-    campaign_source: approved('utm_source', ['linkedin', 'instagram', 'facebook', 'google', 'whatsapp', 'newsletter', 'partners', 'parceiros']),
-    campaign_medium: approved('utm_medium', ['social', 'email', 'referral', 'organic', 'cpc', 'qr']),
-    campaign_name: approved('utm_campaign', ['software', 'consultoria', 'consulting', 'suporte', 'support', 'institucional']),
-  };
 }
 
 export function createAnalytics(measurementId: string, canonical: URL, page: string) {
@@ -70,7 +58,7 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
       cookie_flags: 'SameSite=Lax;Secure',
       page_location: canonical.href,
       page_referrer: document.referrer ? new URL(document.referrer).origin : '',
-      ...campaign(),
+      ...campaignFields(new URLSearchParams(location.search)),
     });
     track('page_view');
 
