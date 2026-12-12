@@ -85,6 +85,11 @@ export interface UI {
     revoke: string;
     keep: string;
   };
+  copy: {
+    email: { label: string; success: string };
+    questions: { label: string; success: string };
+    manual: string;
+  };
   contact: {
     heading: string;
     description: string;

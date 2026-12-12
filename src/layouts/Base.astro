@@ -55,7 +55,7 @@ const { title, description, canonicalURL, urls, structuredData, subject } = page
       <slot />
     </main>
     <Footer settingsLabel={analytics ? t.analytics.settings : undefined}>
-      <Contact t={t.contact} subject={subject} />
+      <Contact t={t.contact} copy={t.copy} subject={subject} />
     </Footer>
     {analytics && <Analytics measurementId={id} lang={lang} page={page} />}
   </body>
