@@ -165,6 +165,7 @@ export const pt: UI = {
     revoke: 'Revogar consentimento',
     keep: 'Manter ativo',
   },
+  notFound: 'Página não encontrada',
   share: {
     home: 'Knebel & Knebel ao lado de um radiotelescópio nas montanhas.',
     calculator: { heading: 'Calculadora', emphasis: 'de automação' },
