@@ -14,9 +14,8 @@ function published(directory) {
       return new Response(readFileSync(directory + '/404.html'), { status: 404 });
     }
     const file = directory + pathname + (pathname.endsWith('/') ? 'index.html' : '');
-    return new Response(readFileSync(file), {
-      headers: { 'content-type': file.endsWith('.jpg') ? 'image/jpeg' : 'text/html' },
-    });
+    const type = file.endsWith('.jpg') ? 'image/jpeg' : file.endsWith('.png') ? 'image/png' : 'text/html';
+    return new Response(readFileSync(file), { headers: { 'content-type': type } });
   };
 }
 
@@ -92,4 +91,27 @@ test('detecta um noindex inserido pelo servidor mesmo com HTML correto', async (
     return response;
   } });
   expect(report.errors.join('\n')).toMatch(/\/en\/ .*X-Robots-Tag/);
+});
+
+test('identifica mudanças na marca e bloqueios aos ícones após a publicação', async () => {
+  const baseline = published('dist');
+  const report = await checkPublication({ request: async (input, options) => {
+    const response = await baseline(input, options);
+    switch (new URL(input).pathname) {
+      case '/robots.txt':
+        return new Response('User-agent: Googlebot-Image\nDisallow: /marca/\n\n' + await response.text());
+      case '/':
+        return new Response((await response.text()).replace('/marca/512.png', '/old.png'));
+      case '/en/':
+        return new Response((await response.text()).replace('/marca/96.png', '/old.ico'));
+      case '/marca/180.png':
+        return baseline(origin + '/marca/96.png', options);
+    }
+    return response;
+  } });
+  const failures = report.errors.join('\n');
+  expect(failures).toMatch(/Googlebot-Image.*marca/);
+  expect(failures).toMatch(/br\/ .*JSON-LD/);
+  expect(failures).toMatch(/en\/ .*icon/);
+  expect(failures).toMatch(/180.png.*imagem/);
 });

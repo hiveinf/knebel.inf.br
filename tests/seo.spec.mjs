@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { test, expect, origin } from './site.mjs';
 
 for (const [locale, lang] of [['pt-BR', 'pt'], ['en-US', 'en']]) {
@@ -36,6 +37,35 @@ test('a raiz identifica o site e oferece links rastreáveis para os dois idiomas
   }, html);
   expect(root.links).toEqual(['/pt/', '/en/']);
   expect(root.schema).toMatchObject({ '@type': 'WebSite', url: origin + '/', name: 'Knebel & Knebel' });
+});
+
+test('a marca tem ícones quadrados e liga as páginas nos dois idiomas à mesma organização', async ({ page }) => {
+  for (const file of globSync('**/index.html', { cwd: 'dist' })) {
+    const { icon, touch, data } = await page.evaluate(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const link = rel => doc.querySelector(`link[rel="${rel}"][type="image/png"]`)?.getAttribute('href');
+      return {
+        icon: link('icon'), touch: link('apple-touch-icon'),
+        data: JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent),
+      };
+    }, readFileSync('dist/' + file, 'utf8'));
+    expect(icon, file).toBe('/marca/96.png');
+    expect(touch, file).toBe('/marca/180.png');
+    const root = file === 'index.html';
+    const org = root ? data.publisher : data['@graph'].find(node => node['@type'] === 'Organization');
+    expect(org).toMatchObject({
+      '@id': origin + '/#organization', '@type': 'Organization',
+      name: 'Knebel & Knebel', url: origin + '/', logo: origin + '/marca/512.png',
+    });
+    const webPage = !root && data['@graph'].find(node => node['@type'] === 'WebPage');
+    expect(root ? data['@id'] : webPage.isPartOf['@id']).toBe(origin + '/#website');
+  }
+  for (const size of [96, 180, 512]) {
+    const bytes = readFileSync('dist/marca/' + size + '.png');
+    const { width, height, format } = await sharp(bytes).metadata();
+    expect([width, height, format]).toEqual([size, size, 'png']);
+    expect((await sharp(bytes).stats()).channels[0].stdev).toBeGreaterThan(20);
+  }
 });
 
 test('sitemap, canonical, alternates e seletor de idioma concordam em todas as páginas', async ({ page }) => {
