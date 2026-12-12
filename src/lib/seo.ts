@@ -1,3 +1,4 @@
+import { socialImage } from './share';
 import { translations, type Lang } from '../i18n';
 import { alternates, isService, locales, pagePath, type Page } from '../i18n/routes';
 
@@ -12,6 +13,7 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   const detail = page === 'calculator' ? t.calculator : service?.detail;
   const title = detail ? `${detail.name} | Knebel & Knebel` : DEFAULT_TITLES[lang];
   const description = detail?.intro ?? t.hero.description;
+  const image = socialImage(page, lang, base);
   const site = base.origin;
   const urls = alternates(page, base);
   const canonicalURL = urls[locales[lang]];
@@ -49,6 +51,7 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     description,
     inLanguage: locales[lang],
     publisher: provider,
+    image: image.url,
     mainEntity: service ? { '@id': `${canonicalURL}#service` } : page === 'home' ? provider : undefined,
   };
 
@@ -75,5 +78,5 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   }
 
   const structuredData = { '@context': 'https://schema.org', '@graph': graph };
-  return { title, description, canonicalURL, urls, structuredData, subject: detail?.name };
+  return { title, description, canonicalURL, urls, structuredData, image, subject: detail?.name };
 }
