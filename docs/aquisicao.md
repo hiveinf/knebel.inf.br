@@ -5,6 +5,11 @@ O objetivo é receber mais pedidos que a Knebel & Knebel possa atender. Contamos
 compatível com um dos três serviços e aceita discutir o próximo passo. O comercial
 conta cada oportunidade uma vez, mesmo que a pessoa envie várias mensagens.
 
+A **métrica principal** é a quantidade mensal de novos contatos qualificados por
+serviço. Acompanhar também quantos viram propostas e contratos. O site pode começar
+a receber tráfego e pedidos com a coleta do GA4 desligada. Nesse período, usar o
+Search Console, quando houver acesso, e os totais do atendimento.
+
 ## Ponto de partida
 
 Em 12/12/2026, as duas páginas de idioma estavam no sitemap e respondiam em HTTPS.
@@ -12,18 +17,39 @@ Os três serviços dividiam a mesma URL em cada idioma. A raiz descartava a camp
 a âncora na troca de idioma. O site publicado não carregava a tag do GA4. Não há
 linha de base confirmada de buscas, sessões ou contatos neste repositório.
 
+A consulta ao domínio antes da integração encontrou o sitemap anterior, a página
+de erro antiga e as oito novas rotas ainda ausentes. O endereço HTTP sem `www`
+respondeu 200. A ação pendente na infraestrutura está no passo 2 abaixo. O
+`robots.txt` servido pelo proxy permitia acesso de Googlebot e Bingbot aos destinos
+testados. Isso não confirma indexação nem acesso à propriedade do Search Console.
+
 ## Ordem das entregas
 
-| PR | Decisão e dependência | Como conferir |
-| --- | --- | --- |
-| 1. SEO técnico | Manter as duas páginas iniciais e o idioma automático só na raiz. Preservar a campanha e gerar o sitemap com as rotas do site. | Abrir a raiz com UTM e âncora. Conferir a URL final, o HTML estático, os pares de idioma e o XML. |
-| 2. Páginas de serviço | Usar as rotas do PR 1 para oferecer uma resposta específica em cada idioma. | Chegar da página inicial a cada serviço, trocar de idioma no mesmo serviço e encontrar o e-mail sem depender de JavaScript do site. |
-| 3. GA4 | Usar os identificadores de página do PR 2. Publicar com a coleta desligada até configurar o ID. Depois, pedir permissão para medir. | Testar sem ID, com recusa, com aceite e com revogação. Conferir a carga única da tag e a ausência de dados pessoais nos eventos próprios. |
+Revisar e integrar de baixo para cima, começando pelo primeiro item da tabela.
+Cada PR aponta para a branch imediatamente anterior. A primeira base é `main`.
+A revisão deste plano fecha a sequência após a verificação de acessibilidade.
 
-Revisar e integrar de baixo para cima, começando pelo PR 1. Antes de integrar cada
-sucessor, confirmar que a base mudou para `main` e que o diff contém só sua parte.
-Se o projeto usar squash, reaplicar somente os commits exclusivos do sucessor sobre
-a nova base. Cada integração em `main` publica uma versão independente no Pages.
+| PR | Entrega | Como conferir |
+| --- | --- | --- |
+| [#4](https://github.com/hiveinf/knebel.inf.br/pull/4) | SEO técnico | Abrir a raiz com UTM e âncora. Conferir a URL final, as canônicas, os pares de idioma e o sitemap. |
+| [#5](https://github.com/hiveinf/knebel.inf.br/pull/5) | Serviços | Encontrar cada oferta na capa, trocar de idioma no mesmo serviço e chegar ao contato mesmo sem JavaScript do site. |
+| [#6](https://github.com/hiveinf/knebel.inf.br/pull/6) | GA4 opcional | Publicar com a variável ausente. Testar em separado a recusa, o aceite e a revogação com a tag simulada. |
+| [#8](https://github.com/hiveinf/knebel.inf.br/pull/8) | Instruções | Consultar [AGENTS.md](../AGENTS.md) para comandos, critérios de revisão e convenções do projeto. |
+| [#9](https://github.com/hiveinf/knebel.inf.br/pull/9) | Imagens responsivas | Em largura de 390 px, verificar uma única requisição da paisagem e o texto acima da imagem. |
+| [#10](https://github.com/hiveinf/knebel.inf.br/pull/10) | Calculadora | Conferir o exemplo de 20 horas por mês e 240 por ano. Testar também uma tarefa que leve mais tempo após a mudança. |
+| [#11](https://github.com/hiveinf/knebel.inf.br/pull/11) | Webmail | Copiar o endereço e as perguntas do serviço. Se a cópia for bloqueada, conferir a seleção manual. |
+| [#12](https://github.com/hiveinf/knebel.inf.br/pull/12) | Compartilhamento | Conferir uma prévia da raiz e das rotas internas. Verificar idioma, imagem, alternativa textual e destino. |
+| [#13](https://github.com/hiveinf/knebel.inf.br/pull/13) | Recuperação de acessos | Abrir uma URL inexistente, conferir o status 404 e navegar diretamente a um serviço nos dois idiomas. |
+| [#14](https://github.com/hiveinf/knebel.inf.br/pull/14) | Campanhas | Gerar um link, comparar a rota com o destino e conferir a atribuição após o aceite em ambiente de teste. |
+| [#15](https://github.com/hiveinf/knebel.inf.br/pull/15) | Verificação do domínio | Comparar o site público com o build da revisão implantada e investigar cada diferença. |
+| [#16](https://github.com/hiveinf/knebel.inf.br/pull/16) | Tipos e acessibilidade | Rodar `npm run check` e `npm test`. Testar também por teclado, com leitor de tela e em um celular real. |
+
+Antes de integrar cada sucessor, conferir a base, os commits do diff e o CI.
+Se o projeto usar squash, reaplicar os commits exclusivos das camadas seguintes
+na nova base e preservar personalizações locais. Cada integração em `main` publica
+uma versão independente no Pages. Esperar a publicação antes de divulgar uma rota
+nova. Se um destino falhar, suspender a ação ligada a ele e voltar à última revisão
+funcional pelo fluxo de PRs. A coleta tem [reversão própria](analytics.md#5-verificar-e-acompanhar).
 
 ## O que a pessoa procura
 
@@ -33,6 +59,7 @@ com as consultas do Search Console e as conversas recebidas.
 | Necessidade | Busca em português | Busca em inglês | Resposta esperada antes do contato |
 | --- | --- | --- | --- |
 | Evitar trabalho repetido | desenvolvimento de software sob medida <br> `/pt/software-sob-medida/` | custom software development <br> `/en/custom-software/` | Quando integrar ferramentas e quando criar um sistema. Qual tarefa descrever. |
+| Dimensionar uma automação | calculadora de tempo poupado com automação <br> `/pt/calculadora-de-automacao/` | automation time savings calculator <br> `/en/automation-time-savings-calculator/` | Quantas horas podem ser liberadas e como testar a hipótese com pedidos reais. |
 | Escolher ferramentas | consultoria em TI para empresas <br> `/pt/consultoria-em-ti/` | IT consulting for businesses <br> `/en/it-consulting/` | Como comparar alternativas, custos e restrições antes de migrar. |
 | Resolver uma dificuldade | suporte técnico remoto e treinamento <br> `/pt/suporte-tecnico-remoto/` | remote IT support and training <br> `/en/remote-it-support/` | Como distinguir uma falha de uma dúvida de uso e pedir ajuda com segurança. |
 
@@ -54,15 +81,14 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    Limitar a mudança aos hosts do site se houver outros serviços na zona. Testar
    HTTP e HTTPS, com e sem `www`, até chegar a uma única URL HTTPS sem loop.
 3. **A equipe de engenharia** deve rodar `npm ci`, `npx playwright install chromium --only-shell` e
-   `npm test` com Node 24. Verificar no domínio publicado a resposta 200 das páginas,
+   `npm test` com Node 24. A partir do PR #16, incluir `npm run check`. Verificar no domínio publicado a resposta 200 das páginas,
    o 404 de uma URL inexistente, as âncoras, a navegação por teclado e cada destino
    de e-mail. O Cloudflare pode reescrever esses links após o build.
 4. **O responsável por SEO** deve conferir [robots.txt](https://knebel.inf.br/robots.txt) e
    [enviar o sitemap](https://support.google.com/webmasters/answer/7451001?hl=pt-BR)
    em `https://knebel.inf.br/sitemap.xml`. Esperar oito URLs após as páginas de serviço
-   e dez após a calculadora. Usar a
-   [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
-   em uma página inicial e um serviço de cada idioma. Verificar o HTML renderizado,
+   e dez após a calculadora. Usar a [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
+   em uma página inicial, um serviço e a calculadora de cada idioma. Verificar o HTML renderizado,
    a canônica selecionada e a possibilidade de indexação. Comparar as
    [versões de idioma](https://developers.google.com/search/docs/specialty/international/localized-versions)
    e conferir marcação no [validador Schema.org](https://validator.schema.org/) e
@@ -108,6 +134,7 @@ Os parâmetros de cada teste seguem o [guia de campanhas](analytics.md#4-identif
 | Público | Conteúdo a testar | Origem, mídia e campanha |
 | --- | --- | --- |
 | Pessoas que coordenam operações | Publicar no LinkedIn um exemplo de como estimar o custo de redigitar pedidos. Apontar para software sob medida. | `linkedin`, `social`, `software` |
+| Equipes que preparam orçamentos | Demonstrar a conta da gráfica e convidar a testar números próprios. Apontar para a calculadora. | `linkedin`, `social`, `automacao` |
 | Gestores em fase de compra | Oferecer a parceiros uma comparação de custos de migração para referenciar em conteúdo pertinente. Apontar para consultoria. | `parceiros`, `referral`, `consultoria` |
 | Pessoas que pedem ajuda com programas | Em uma newsletter com assinantes, mostrar como descrever um problema sem enviar dados pessoais. Apontar para suporte. | `newsletter`, `email`, `suporte` |
 
@@ -115,12 +142,53 @@ Se um canal não existir, escolher outro já usado pelo público e ajustar a ori
 Acompanhar pedidos por canal antes de ampliar a divulgação. Não atribuir diferenças
 entre serviços só ao canal, pois público, assunto e destino também variam.
 
+### Quatro textos para testar
+
+Os textos são rascunhos. Antes de usar um deles, confirmar se o canal está ativo,
+se o link abre na língua correta e se a equipe consegue responder aos pedidos.
+Substituir o comando pela URL que ele imprime. Usar o mesmo idioma na publicação
+e no destino. Não colocar identificadores de pessoas nos links.
+
+**Software sob medida, em português**
+
+> Sua equipe recebe o pedido pelo site e digita tudo de novo no sistema da oficina?
+> Antes de pensar em trocar de programa, acompanhe um pedido até a bancada. Onde
+> alguém copia dados? O que precisa ser corrigido quando o prazo muda? Veja como
+> decidir se uma integração resolve o problema.
+
+`npm run --silent campanha -- pt software linkedin social`
+
+**Automação, em português**
+
+> Imagine uma gráfica que prepara 100 orçamentos por mês. Se o preparo cair de 15
+> para 3 minutos, incluindo a conferência, a equipe ganha 20 horas no mês. Quanto
+> mudaria na sua rotina? Faça a conta com seus números, sem cadastro.
+
+`npm run --silent campanha -- pt calculator linkedin social`
+
+**Consultoria, em inglês**
+
+> Choosing between two inventory systems? Try the same sample order in both.
+> Check what happens when the customer changes the quantity after payment.
+> See how to compare integration work, migration and training before switching.
+
+`npm run --silent campanha -- en consulting partners referral`
+
+**Suporte, em português**
+
+> A opção de exportar um relatório desapareceu? Anote o programa, o que tentou
+> fazer e o que apareceu na tela. Com essas três informações, a equipe já consegue
+> começar a entender o problema. Veja como pedir suporte sem enviar senhas.
+
+`npm run --silent campanha -- pt support newsletter email`
+
 ## Medir o que traz clientes
 
 | Pergunta | Fonte e cálculo | Decisão |
 | --- | --- | --- |
 | Aparecemos para a necessidade certa? | Search Console, impressões e cliques por consulta e página. Separar buscas pela marca. CTR = cliques / impressões. | Se a URL não aparece, verificar indexação e links. Se aparece com baixo CTR para a mesma posição e dispositivo, testar título e descrição. |
-| A visita gera intenção de contato? | GA4 após ativação, sessões com clique no e-mail / sessões da página de entrada. Separar canal, idioma e serviço. | Se há sessões e poucos cliques, conferir o link, a clareza do exemplo e a chamada para contato no celular. |
+| A calculadora ajuda na decisão? | Entre as sessões com `calculator_use`, contar as que seguem para o serviço ou para o contato. Comparar com o total de sessões que abriram a calculadora. | Se o uso for baixo, observar se os campos e o exemplo são compreensíveis. Se há uso sem avanço, revisar a orientação sobre como testar a estimativa. |
+| A visita gera intenção de contato? | Após ativação, dividir as sessões que tiveram `email_click` ou `email_copy` pelas sessões do mesmo grupo de entrada. Contar uma sessão com as duas ações apenas uma vez. Separar canal, idioma e serviço. | Se há sessões e poucos sinais de contato, conferir o endereço, a clareza do exemplo e a chamada para contato no celular. |
 | O pedido vira trabalho? | Comercial, novos contatos qualificados, propostas e contratos por serviço. Taxa de fechamento = contratos / oportunidades qualificadas do mesmo período de entrada. | Se há cliques e poucos pedidos, testar o e-mail e perguntar ao cliente como chegou até nós. Se há pedidos incompatíveis, explicitar escopo e público. |
 
 Um clique em `mailto:` pode só abrir o programa de e-mail. Contatos por cópia do
@@ -128,6 +196,26 @@ endereço também podem chegar sem um clique. Registrar mensalmente apenas totai
 por etapa, serviço e origem declarada no acompanhamento comercial. Manter nomes,
 endereços e mensagens fora do Analytics. Não somar cliques do Google e sessões do
 GA4. As populações diferem por consentimento, bloqueadores e atribuição.
+
+### Registro mensal de resultados
+
+Usar uma linha por período, serviço, idioma e canal disponíveis. Separar o relatório
+de busca, o de sessões consentidas e o do atendimento. Em cada fonte, manter o
+mesmo critério de contagem entre períodos. Marcar dados indisponíveis como
+“sem dados” e usar zero somente quando houve medição. Se o denominador for zero,
+deixar a taxa em branco.
+
+| Fonte | Dados a registrar | Como ler |
+| --- | --- | --- |
+| Search Console | Período, página de entrada, país, dispositivo, grupo de consultas, impressões, cliques, CTR e posição média | Separar buscas pela marca de buscas pelo problema. Comparar dispositivos e países equivalentes. |
+| GA4 após aceite | Período, origem e mídia, campanha, página de entrada, idioma, sessões, sessões com uso da calculadora, sessões com contato por clique ou cópia | O grupo de conteúdo indica a página onde ocorreu o evento. Escolher a página de entrada para avaliar qual conteúdo trouxe a visita. |
+| Atendimento | Mês da primeira conversa, serviço, idioma, canal declarado, pedidos novos, qualificados, propostas e contratos | Usar “desconhecido” quando a origem não foi informada. Atualizar o mês de entrada quando uma proposta antiga avançar. |
+| Histórico de testes | Data, responsável, mudança, URL, público, hipótese, indicador escolhido, resultado e próxima decisão | Registrar quando o ID foi configurado, quando o proxy mudou e quando uma campanha começou ou terminou. |
+
+No fim de cada revisão, escolher uma ação com responsável e data. Se as buscas
+corretas já trazem visitas e os pedidos não avançam, entrevistar a equipe que
+responde aos e-mails antes de produzir mais páginas. Se o problema recorrente é
+uma dúvida de escopo, atualizar primeiro o exemplo e o roteiro do serviço afetado.
 
 ## Rotina de 90 dias
 

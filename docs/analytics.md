@@ -28,7 +28,8 @@ define como avaliar os resultados.
    Para a pergunta “em que proporção das sessões houve intenção de contato?”, usar a taxa de
    eventos principais da sessão filtrada por esse evento. Se quiser também contar
    no máximo uma intenção por visita, selecionar [uma vez por sessão](https://support.google.com/analytics/answer/13366706?hl=pt-BR).
-   Evitar atribuir valor monetário ou usar `generate_lead` para um link de e-mail.
+   Começar com `email_copy` e `calculator_use` como eventos auxiliares. Evitar
+   atribuir valor monetário ou usar `generate_lead` para essas interações.
 
 ## 2. Configurar o build e publicar
 
@@ -130,10 +131,22 @@ se perder. Não guardamos um histórico de navegação anterior à escolha.
   para descartar duplicatas, endereços de e-mail e parâmetros imprevistos.
 - Revogar a permissão no rodapé e repetir em duas abas. Confirmar que os próximos
   cliques não geram eventos. Recarregar e verificar que a tag deixou de carregar.
+- Na calculadora, editar um campo, tentar um valor inválido, calcular duas vezes
+  com valores válidos e restaurar o exemplo. Esperar um único `calculator_use`
+  nessa página. Conferir que os números e o resultado não aparecem nos eventos.
+- Na área de contato, copiar o endereço e as perguntas. Esperar `email_copy` só
+  ao copiar o endereço com sucesso. Simular a recusa da área de transferência.
+  Conferir também o aplicativo de e-mail sem enviar a mensagem.
 - No relatório Aquisição de tráfego, comparar origem, mídia e campanha da sessão.
-  Em Explorar, cruzar página de destino, idioma, grupo de conteúdo e taxa de sessões
-  com `email_click`. Segmentar a busca orgânica. Incluir sessões com clique no
-  endereço de e-mail mesmo quando não houve clique anterior na chamada de contato.
+  Em Explorar, cruzar página de destino, idioma e grupo de conteúdo. Criar um
+  segmento de sessões com `email_click` **ou** `email_copy` para medir intenção de
+  contato. Usar o total de sessões do mesmo recorte como denominador. Manter o
+  clique e a cópia também separados para investigar problemas em cada caminho.
+  Incluir acessos diretos ao contato, mesmo sem `contact_cta_click` anterior.
+- Para avaliar a ferramenta, comparar sessões que abriram a calculadora com as que
+  registraram `calculator_use`. Entre estas, observar a sequência até
+  `service_click`, `email_click` ou `email_copy`. Tratar a associação como pista
+  para novos testes. Quem usa a calculadora pode já ter maior interesse no serviço.
 
 **Para desligar**, remover a variável do repositório e publicar `main` novamente.
 Conferir o HTML entregue pelo CDN após a atualização do cache. Arquivos em cache
