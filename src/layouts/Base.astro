@@ -1,9 +1,11 @@
 ---
 import Favicons from '../components/Favicons.astro';
 import '../styles/global.css';
-import type { Lang } from '../i18n/index';
+import { translations, type Lang } from '../i18n/index';
+import { alternates, locales, type Page } from '../i18n/routes';
 
 interface Props {
+  page?: Page;
   lang: Lang;
   title?: string;
   description: string;
@@ -14,16 +16,17 @@ const DEFAULT_TITLES: Record<Lang, string> = {
   en: 'Knebel & Knebel | IT Consulting and Software Development',
 };
 
-const { lang, title: titleProp, description } = Astro.props;
+const { lang, page = 'home', title: titleProp, description } = Astro.props;
 const title = titleProp ?? DEFAULT_TITLES[lang];
 
-const site = 'https://knebel.inf.br';
-const htmlLang = lang === 'pt' ? 'pt-BR' : 'en';
-const canonicalURL = `${site}/${lang}/`;
+const site = Astro.site!.origin;
+const htmlLang = locales[lang];
+const urls = alternates(page, Astro.site!);
+const canonicalURL = urls[htmlLang];
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
+const organization = {
+  '@type': 'Organization',
+  '@id': `${site}/#organization`,
   name: 'Knebel & Knebel',
   legalName: 'Knebel & Knebel LTDA',
   url: `${site}/`,
@@ -32,7 +35,7 @@ const structuredData = {
   description,
   taxID: '43.442.156/0001-35',
   foundingDate: '2021-09-08',
-  email: 'contato@knebel.inf.br',
+  email: translations[lang].contact.email,
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Rua Sete de Setembro, 244',
@@ -43,6 +46,22 @@ const structuredData = {
   },
   areaServed: 'Worldwide',
   knowsLanguage: ['pt-BR', 'en'],
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organization,
+    {
+      '@type': 'WebPage',
+      '@id': canonicalURL,
+      url: canonicalURL,
+      name: title,
+      description,
+      inLanguage: htmlLang,
+      publisher: { '@id': organization['@id'] },
+    },
+  ],
 };
 ---
 
@@ -55,9 +74,9 @@ const structuredData = {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fff7e8" />
     <link rel="canonical" href={canonicalURL} />
-    <link rel="alternate" hreflang="pt-BR" href={`${site}/pt/`} />
-    <link rel="alternate" hreflang="en" href={`${site}/en/`} />
-    <link rel="alternate" hreflang="x-default" href={`${site}/pt/`} />
+    {Object.entries(urls).map(([hreflang, href]) => (
+      <link rel="alternate" hreflang={hreflang} href={href} />
+    ))}
     <meta property="og:site_name" content="Knebel & Knebel" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -71,7 +90,7 @@ const structuredData = {
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <Favicons />
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
   </head>
   <body>
     <slot />
