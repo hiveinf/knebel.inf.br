@@ -10,33 +10,25 @@ const { t } = Astro.props;
 
 <section class="contact" id="contato">
   <div class="contact-inner">
-    <p class="section-label">{t.label}</p>
-    <h2 class="contact-heading">{t.heading}</h2>
-    <p class="contact-description">{t.description}</p>
-    <div class="contact-cards">
-      <a href={`mailto:${t.email}`} class="contact-card">
-        <div class="contact-icon contact-icon--gradient" aria-hidden="true">✉</div>
-        <div class="contact-info">
-          <span class="contact-label-text">{t.general}</span>
-          <span class="contact-email">{t.email}</span>
-        </div>
+    <div>
+      <h2>{t.heading} <em>{t.emphasis}</em></h2>
+      <a class="general" href={`mailto:${t.email}`}>
+        {t.email}
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 19 19 5M5 5h14v14" />
+        </svg>
       </a>
-      <div class="contact-partners">
-        <div class="contact-card">
-          <div class="contact-icon contact-icon--navy" aria-hidden="true">F</div>
-          <div class="contact-info">
-            <span class="contact-label-text">Francisco</span>
-            <a href="mailto:francisco@knebel.inf.br" class="contact-email">francisco@knebel.inf.br</a>
-            <a href="https://franciscoknebel.com" target="_blank" rel="noopener noreferrer" class="contact-website">franciscoknebel.com</a>
-          </div>
-        </div>
-        <a href="mailto:norberto@knebel.inf.br" class="contact-card">
-          <div class="contact-icon contact-icon--amber" aria-hidden="true">N</div>
-          <div class="contact-info">
-            <span class="contact-label-text">Norberto</span>
-            <span class="contact-email">norberto@knebel.inf.br</span>
-          </div>
-        </a>
+      <p>{t.description}</p>
+    </div>
+    <div class="partners">
+      <div>
+        <h3>Francisco</h3>
+        <a href="mailto:francisco@knebel.inf.br">francisco@knebel.inf.br</a>
+        <a href="https://franciscoknebel.com" target="_blank" rel="noopener noreferrer">franciscoknebel.com <span aria-hidden="true">↗</span></a>
+      </div>
+      <div>
+        <h3>Norberto</h3>
+        <a href="mailto:norberto@knebel.inf.br">norberto@knebel.inf.br</a>
       </div>
     </div>
   </div>
@@ -44,132 +36,53 @@ const { t } = Astro.props;
 
 <style>
   .contact {
-    padding: 5rem 1.5rem;
-    background: var(--gradient-contact-bg);
-    border-top: 1px solid rgba(3, 105, 161, 0.08);
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .contact-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  .section-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.25rem;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 0.5rem;
-  }
-
-  .contact-heading {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--color-text);
-    letter-spacing: -0.03em;
-    margin-bottom: 0.5rem;
-  }
-
-  .contact-description {
-    font-size: 0.9rem;
-    color: var(--color-text-secondary);
-    margin-bottom: 2rem;
-  }
-
-  .contact-cards {
+    width: var(--content);
+    margin: auto;
+    padding-block: clamp(4rem, 7vw, 8rem);
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    max-width: 560px;
-  }
-
-  .contact-card {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    background: var(--color-card-bg);
-    border: 1px solid rgba(3, 105, 161, 0.12);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
-    text-decoration: none;
-    transition: box-shadow 0.2s;
+    justify-content: space-between;
+    gap: 3rem;
   }
 
-  .contact-card:hover {
-    box-shadow: 0 4px 12px rgba(3, 105, 161, 0.1);
-  }
-
-  .contact-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
+  .general {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    font-weight: 700;
-    flex-shrink: 0;
+    gap: 0.5rem;
+    margin-block: 1.5rem 1rem;
+    font-size: clamp(1.25rem, 2vw, 2rem);
+    letter-spacing: -0.025em;
   }
 
-  .contact-icon--gradient {
-    background: var(--gradient-brand);
-    color: white;
+  .contact p {
+    color: #c9d5ee;
+    line-height: 1.55;
   }
 
-  .contact-icon--navy {
-    background: #eff6ff;
-    color: var(--color-primary);
-  }
-
-  .contact-icon--amber {
-    background: #fffbeb;
-    color: var(--color-accent);
-  }
-
-  .contact-info {
+  .partners {
     display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
+    flex-wrap: wrap;
+    gap: 2rem 4vw;
   }
 
-  .contact-label-text {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1rem;
-    color: var(--color-text-muted);
-  }
-
-  .contact-email {
-    font-size: 0.9rem;
+  .partners h3 {
+    margin-bottom: 0.5rem;
     font-weight: 600;
-    color: var(--color-text);
+  }
+
+  .partners a {
+    display: block;
+    line-height: 2;
     text-decoration: none;
   }
 
-  .contact-email:hover {
+  .partners a:hover {
     text-decoration: underline;
-  }
-
-  .contact-website {
-    font-size: 0.75rem;
-    color: var(--color-primary);
-    text-decoration: none;
-    font-weight: 500;
-  }
-
-  .contact-website:hover {
-    text-decoration: underline;
-  }
-
-  .contact-partners {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  @media (max-width: 480px) {
-    .contact-partners {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

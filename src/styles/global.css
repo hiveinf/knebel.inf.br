@@ -1,61 +1,68 @@
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-body {
-  min-height: 100vh;
-}
-
 :root {
-  --color-bg: #fdfaf4;
-  --color-primary: #0369a1;
-  --color-accent: #d97706;
-  --color-text: #0c1a2e;
-  --color-text-secondary: #64748b;
-  --color-text-muted: #5f6f82;
-  --color-footer-bg: #0c1a2e;
-  --color-card-bg: #ffffff;
-  --gradient-brand: linear-gradient(90deg, #0369a1, #b45309);
-  --gradient-contact-bg: linear-gradient(180deg, #fdfaf4, #f0eade);
+  --paper: #fff7e8;
+  --ink: #092858;
+  --blue: #1146ac;
+  --sun: #ff601d;
+  --rule: #09285838;
+  --content: min(86%, 80rem);
+}
+
+html {
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+h1, h2 {
+  font-weight: 580;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+
+h2 {
+  font-size: clamp(2.75rem, 5vw, 5rem);
+}
+
+h1 em, h2 em {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
 }
 
 .skip-link {
-  position: absolute;
-  top: -100%;
-  left: 1rem;
-  z-index: 200;
-  background: var(--color-card-bg);
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(12, 26, 46, 0.15);
-  text-decoration: none;
-}
-
-.skip-link:focus {
   position: fixed;
-  top: 0.75rem;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+  background: var(--paper);
+  padding: 0.75rem 1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
 }

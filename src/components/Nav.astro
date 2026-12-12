@@ -1,6 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
-import type { Lang } from '../i18n/index';
+import { languages, type Lang } from '../i18n/index';
 
 interface Props {
   t: UI['nav'];
@@ -8,123 +8,111 @@ interface Props {
 }
 
 const { t, lang } = Astro.props;
-const otherLang = lang === 'pt' ? 'en' : 'pt';
-const otherLangLabel = otherLang.toUpperCase();
 ---
 
 <nav>
-  <div class="nav-inner">
-    <a href={`/${lang}/`} class="nav-logo">
-      <span class="nav-logo-mark">K&amp;K</span>
-      <span class="nav-logo-full">Knebel &amp; Knebel</span>
-    </a>
-    <div class="nav-links">
-      <a href="#servicos">{t.services}</a>
-      <a href="#contato">{t.contact}</a>
-      <a href={`/${otherLang}/`} class="lang-switcher" aria-label={t.switchTo}>
-        <span aria-hidden="true">🌐</span> {otherLangLabel}
-      </a>
-      <a href="#contato" class="nav-cta">{t.cta}</a>
-    </div>
+  <a href={`/${lang}/`} class="brand">
+    <img src="/favicon.svg" width="44" height="36" alt="" />
+    Knebel &amp; Knebel
+  </a>
+  <a href="#servicos">{t.services}</a>
+  <a href="#contato">{t.contact}</a>
+  <div class="languages">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+      <path d="M2 12h20" />
+    </svg>
+    {languages.map((code) => (
+      code === lang
+        ? <span aria-current="page">{code}</span>
+        : <a href={`/${code}/`} hreflang={code} aria-label={t.switchTo}>{code}</a>
+    ))}
   </div>
 </nav>
 
 <style>
+  nav, .brand, .languages {
+    display: flex;
+    align-items: center;
+  }
+
   nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    background: rgba(253, 250, 244, 0.92);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(3, 105, 161, 0.1);
+    width: var(--content);
+    margin: auto;
+    padding-block: 1.6rem;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    font-size: 1rem;
+    font-weight: 550;
   }
 
-  .nav-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0.875rem 1.5rem;
-    display: flex;
-    justify-content: space-between;
+  nav a {
+    display: inline-flex;
     align-items: center;
-  }
-
-  .nav-logo {
+    min-height: 2.75rem;
     text-decoration: none;
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
   }
 
-  .nav-logo-mark {
-    font-size: 0.9rem;
-    font-weight: 900;
-    color: var(--color-text);
-    letter-spacing: -0.3px;
+  nav a:hover {
+    text-decoration: underline;
   }
 
-  .nav-logo-full {
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-    font-weight: 400;
+  .brand {
+    margin-right: auto;
+    gap: 0.7rem;
+    font-size: 1.4rem;
+    font-weight: 750;
+    letter-spacing: -0.055em;
   }
 
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
+  .languages {
+    gap: 0.6rem;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 650;
   }
 
-  .nav-links a {
-    text-decoration: none;
-    font-size: 0.8rem;
-    color: var(--color-text-secondary);
-    transition: color 0.2s;
-  }
-
-  .nav-links a:hover {
-    color: var(--color-primary);
-  }
-
-  .nav-links .lang-switcher {
-    font-size: 0.75rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 0.2rem;
-  }
-
-  .lang-switcher,
-  .nav-cta {
-    position: relative;
-  }
-
-  /* Expande a área clicável sem alterar o visual (alvo de toque) */
-  .lang-switcher::after,
-  .nav-cta::after {
+  .languages::before {
     content: '';
-    position: absolute;
-    inset: -0.625rem -0.5rem;
+    border-left: 1px solid var(--rule);
+    height: 1.4rem;
+    margin-right: 1.25rem;
   }
 
-  .nav-cta {
-    background: var(--gradient-brand);
-    color: white !important;
-    padding: 0.4rem 1rem;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 0.75rem !important;
+  .languages span {
+    color: var(--blue);
+    text-decoration: underline 2px;
+    text-underline-offset: 0.35em;
   }
 
-  @media (max-width: 600px) {
-    .nav-logo-full {
+  .languages a {
+    color: #58657a;
+    min-width: 1.5rem;
+  }
+
+  @media (max-width: 44rem) {
+    nav {
+      padding-block: 1rem;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      gap: 0.4rem;
+      font-size: clamp(1rem, 4.8vw, 1.25rem);
+    }
+
+    .brand img {
+      width: 1.8rem;
+      height: auto;
+    }
+
+    nav > a:not(.brand), .languages::before {
       display: none;
     }
 
-    .nav-links a:not(.nav-cta):not(.lang-switcher) {
-      display: none;
+    .languages {
+      gap: 0.4rem;
+      font-size: 0.8rem;
     }
   }
 </style>

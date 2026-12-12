@@ -4,47 +4,39 @@ export const pt: UI = {
   nav: {
     services: 'Serviços',
     contact: 'Contato',
-    cta: 'Fale conosco',
-    switchTo: 'Mudar para inglês',
+    switchTo: 'EN - Mudar para inglês',
   },
   a11y: {
     skipToContent: 'Pular para o conteúdo',
   },
   hero: {
-    label: 'Desenvolvimento · Consultoria · Suporte',
-    title: 'Tecnologia que transforma negócios.',
-    brand: 'Knebel & Knebel.',
-    description:
-      'Desenvolvemos software sob medida, oferecemos consultoria em TI e suporte técnico para empresas e pessoas físicas. Atendimento remoto em todo o Brasil.',
-    ctaPrimary: 'Conheça nossos serviços',
-    ctaSecondary: 'ou entre em contato',
+    title: 'Tecnologia',
+    emphasis: 'sob medida',
+    description: 'Desenvolvemos software, prestamos consultoria em TI e oferecemos suporte técnico para empresas e pessoas em todo o Brasil.',
+    ctaPrimary: 'Fale conosco',
+    ctaSecondary: 'Ver serviços',
   },
   services: {
-    label: 'O que fazemos',
     heading: 'Serviços',
-    items: [
-      {
-        emoji: '💻',
-        title: 'Desenvolvimento de Software',
-        description: 'Sistemas, aplicativos e sites sob medida para o seu negócio.',
+    items: {
+      software: {
+        title: 'Software sob medida',
+        description: 'Criamos sites, aplicativos e sistemas para a rotina do seu negócio.',
       },
-      {
-        emoji: '🔧',
+      consulting: {
         title: 'Consultoria em TI',
-        description: 'Estratégia de tecnologia e infraestrutura para crescer com segurança.',
+        description: 'Avaliamos sua estrutura e ajudamos a escolher as ferramentas certas.',
       },
-      {
-        emoji: '🎓',
-        title: 'Suporte e Treinamento',
-        description: 'Suporte técnico especializado e capacitação em informática.',
+      support: {
+        title: 'Suporte e treinamento',
+        description: 'Resolvemos problemas técnicos e ensinamos sua equipe a usar os programas.',
       },
-    ],
+    },
   },
   contact: {
-    label: 'Fale conosco',
-    heading: 'Contato',
-    description: 'Atendimento remoto. Responderemos em breve.',
-    general: 'E-mail geral',
+    heading: 'Vamos',
+    emphasis: 'conversar?',
+    description: 'De Ijuí, RS, atendemos todo o Brasil de forma remota.',
     email: 'contato@knebel.inf.br',
   },
 };

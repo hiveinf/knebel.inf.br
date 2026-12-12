@@ -1,11 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0369a1"/>
-      <stop offset="100%" stop-color="#d97706"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#g)"/>
-  <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
-        font-family="system-ui,sans-serif" font-weight="900" font-size="18" fill="white">K</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 36" fill="#1146ac">
+  <path d="M0 1h8v34H0zM19 1h10L17 18l12 17H19L7 18zm14 0h10L31 18l12 17H33L21 18z"/>
 </svg>

@@ -2,8 +2,7 @@ import type { UI } from './types';
 import { pt } from './pt';
 import { en } from './en';
 
-export type Lang = 'pt' | 'en';
+export const languages = ['pt', 'en'] as const;
+export type Lang = (typeof languages)[number];
 
-export function useTranslations(lang: Lang): UI {
-  return lang === 'pt' ? pt : en;
-}
+export const translations: Record<Lang, UI> = { pt, en };
