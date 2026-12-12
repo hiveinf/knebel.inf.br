@@ -59,11 +59,12 @@ Ela não apaga o histórico já processado pelo Google.
 | --- | --- | --- |
 | `page_view` | Uma vez por documento com aceite. A raiz de redirecionamento e o 404 ficam de fora. | Nenhum |
 | `service_click` | Clique em um serviço na página inicial ou em outro serviço relacionado | `link_position` com `services` ou `related` e `selected_service` com o destino |
-| `contact_cta_click` | Clique na chamada que leva à seção de contato | `link_position` com `navigation` ou `hero` |
+| `calculator_use` | Primeiro cálculo válido por página depois do aceite. O exemplo inicial, a restauração e as alterações de campo ficam de fora. | Nenhum. Os valores e resultados ficam no navegador. |
+| `contact_cta_click` | Clique na chamada que leva à seção de contato | `link_position` com `navigation`, `hero` ou `calculator` |
 | `email_click` | Clique em um dos links de e-mail da seção de contato | `link_position` com `general` ou `partner` |
 
 Todos levam o idioma da página (`pt-BR` ou `en`) e o grupo de conteúdo de origem
-(`home`, `software`, `consulting` ou `support`). Os eventos próprios usam identificadores
+(`home`, `software`, `consulting`, `support` ou `calculator`). Os eventos próprios usam identificadores
 fixos, sem o destinatário, o assunto ou o texto do link. A localização enviada é a
 canônica. A referência contém apenas a origem, sem caminho, consulta ou fragmento.
 O GA4 também pode registrar eventos de sistema como início de sessão e engajamento.

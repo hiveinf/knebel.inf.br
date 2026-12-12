@@ -59,7 +59,8 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    de e-mail. O Cloudflare pode reescrever esses links após o build.
 4. **O responsável por SEO** deve conferir [robots.txt](https://knebel.inf.br/robots.txt) e
    [enviar o sitemap](https://support.google.com/webmasters/answer/7451001?hl=pt-BR)
-   em `https://knebel.inf.br/sitemap.xml`. Esperar oito URLs após o PR 2. Usar a
+   em `https://knebel.inf.br/sitemap.xml`. Esperar oito URLs após as páginas de serviço
+   e dez após a calculadora. Usar a
    [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
    em uma página inicial e um serviço de cada idioma. Verificar o HTML renderizado,
    a canônica selecionada e a possibilidade de indexação. Comparar as
