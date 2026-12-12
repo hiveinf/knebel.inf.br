@@ -10,7 +10,7 @@ const { t } = Astro.props;
 
 <section class="hero" id="inicio">
   <div class="copy">
-    <h1>{t.title} <em>{t.emphasis}<span>.</span></em></h1>
+    <h1>{t.title} <em>{t.emphasis}</em></h1>
     <p>{t.description}</p>
     <div class="actions">
       <a href="#contato" class="primary">
@@ -65,10 +65,6 @@ const { t } = Astro.props;
     color: var(--blue);
     font-size: 1.04em;
     padding-top: 0.13em;
-  }
-
-  .hero span {
-    color: var(--sun);
   }
 
   .hero p {

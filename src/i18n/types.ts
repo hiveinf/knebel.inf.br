@@ -1,6 +1,7 @@
 export interface UI {
   nav: {
     services: string;
+    faq: string;
     contact: string;
     switchTo: string;
   };
@@ -17,6 +18,11 @@ export interface UI {
   services: {
     heading: string;
     items: Record<'software' | 'consulting' | 'support', { title: string; description: string }>;
+  };
+  faq: {
+    heading: string;
+    emphasis: string;
+    items: Array<{ question: string; answer: string }>;
   };
   contact: {
     heading: string;
