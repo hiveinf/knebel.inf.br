@@ -1,4 +1,5 @@
 ---
+import Analytics from '../components/Analytics.astro';
 import Nav from '../components/Nav.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
@@ -15,6 +16,8 @@ interface Props {
 
 const { lang, page = 'home' } = Astro.props;
 const t = translations[lang];
+const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+const analytics = import.meta.env.PROD && id && /^G-[A-Z0-9]{10}$/.test(id);
 const subject = page === 'home' ? undefined : t.services.items[page].detail.name;
 const { title, description, canonicalURL, urls, structuredData } = pageMetadata(page, lang, Astro.site!);
 ---
@@ -53,6 +56,7 @@ const { title, description, canonicalURL, urls, structuredData } = pageMetadata(
       <slot />
       <Contact t={t.contact} subject={subject} />
     </main>
-    <Footer />
+    {analytics && <Analytics measurementId={id} lang={lang} page={page} />}
+    <Footer settingsLabel={analytics ? t.analytics.settings : undefined} />
   </body>
 </html>

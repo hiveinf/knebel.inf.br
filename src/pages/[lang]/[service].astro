@@ -49,7 +49,7 @@ const { detail } = service;
     <section class="related">
       <h2>{t.related}</h2>
       {services.filter(other => other !== id).map(other => (
-        <a href={pagePath(other, lang)}>{t.items[other].title} <span aria-hidden="true">→</span></a>
+        <a href={pagePath(other, lang)} data-service={other}>{t.items[other].title} <span aria-hidden="true">→</span></a>
       ))}
     </section>
   </article>

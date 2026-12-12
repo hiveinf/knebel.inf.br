@@ -45,6 +45,19 @@ export interface UI {
     emphasis: string;
     items: Array<{ question: string; paragraphs: string[] }>;
   };
+  analytics: {
+    settings: string;
+    title: string;
+    notice: string;
+    more: string;
+    data: string;
+    choice: string;
+    google: string;
+    accept: string;
+    decline: string;
+    revoke: string;
+    keep: string;
+  };
   contact: {
     heading: string;
     description: string;
