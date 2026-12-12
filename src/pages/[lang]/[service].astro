@@ -1,4 +1,5 @@
 ---
+import { illustrationProps } from '../../lib/images';
 import ContactLink from '../../components/ContactLink.astro';
 import { languages, translations } from '../../i18n';
 import { pagePath, services, slugs } from '../../i18n/routes';
@@ -28,7 +29,7 @@ const { detail } = service;
 
     <header>
       <h1>{detail.heading} <em>{detail.emphasis}</em></h1>
-      <img src={`/servicos/${id}.webp`} width="350" height="350" alt="" />
+      <img {...illustrationProps(id)} sizes="(max-width: 48rem) 22.4vw, min(32.8vw, 20rem)" alt="" />
       <p>{detail.intro}</p>
       <ContactLink label={detail.action} />
     </header>
