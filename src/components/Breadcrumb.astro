@@ -1,0 +1,33 @@
+---
+import { translations, type Lang } from '../i18n';
+import { pagePath } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  current: string;
+}
+
+const { lang, current } = Astro.props;
+const t = translations[lang].services;
+---
+
+<nav aria-label={t.breadcrumb}>
+  <a href={pagePath('home', lang)}>{t.home}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{current}</span>
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 1.5rem;
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  a {
+    color: var(--blue);
+  }
+</style>

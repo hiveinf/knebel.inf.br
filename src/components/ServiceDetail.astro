@@ -1,60 +1,52 @@
 ---
-import { illustrationProps } from '../../lib/images';
-import ContactLink from '../../components/ContactLink.astro';
-import { languages, translations } from '../../i18n';
-import { pagePath, services, slugs } from '../../i18n/routes';
-import Base from '../../layouts/Base.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import ContactLink from './ContactLink.astro';
+import { translations, type Lang } from '../i18n';
+import { pagePath, services, type Service } from '../i18n/routes';
+import { illustrationProps } from '../lib/images';
 
-export function getStaticPaths() {
-  return languages.flatMap(lang => services.map(id => ({
-    params: { lang, service: slugs[id][lang] },
-    props: { id },
-  })));
+interface Props {
+  lang: Lang;
+  id: Service;
 }
 
-const { lang } = Astro.params;
-const { id } = Astro.props;
-const t = translations[lang].services;
+const { lang, id } = Astro.props;
+const { services: t, calculator } = translations[lang];
 const service = t.items[id];
 const { detail } = service;
 ---
 
-<Base lang={lang} page={id}>
-  <article>
-    <nav aria-label={t.breadcrumb}>
-      <a href={pagePath('home', lang)}>{t.home}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{service.title}</span>
-    </nav>
+<article>
+  <Breadcrumb lang={lang} current={service.title} />
 
-    <header>
-      <h1>{detail.heading} <em>{detail.emphasis}</em></h1>
-      <img {...illustrationProps(id)} sizes="(max-width: 48rem) 22.4vw, min(32.8vw, 20rem)" alt="" />
-      <p>{detail.intro}</p>
-      <ContactLink label={detail.action} />
-    </header>
+  <header>
+    <h1>{detail.heading} <em>{detail.emphasis}</em></h1>
+    <img {...illustrationProps(id)} sizes="(max-width: 48rem) 22.4vw, min(32.8vw, 20rem)" alt="" />
+    <p>{detail.intro}</p>
+    <ContactLink label={detail.action} />
+  </header>
 
-    <div class="guide">
-      <section>
-        <h2>{detail.exampleTitle}</h2>
-        {detail.example.map(text => <p>{text}</p>)}
-      </section>
-      <section>
-        <h2>{t.firstEmail}</h2>
-        <ul>
-          {detail.firstEmail.map(prompt => <li>{prompt}</li>)}
-        </ul>
-      </section>
-    </div>
-
-    <section class="related">
-      <h2>{t.related}</h2>
-      {services.filter(other => other !== id).map(other => (
-        <a href={pagePath(other, lang)} data-service={other}>{t.items[other].title} <span aria-hidden="true">→</span></a>
-      ))}
+  <div class="guide">
+    <section>
+      <h2>{detail.exampleTitle}</h2>
+      {detail.example.map(text => <p>{text}</p>)}
+      {id === 'software' && <p><a href={pagePath('calculator', lang)}>{calculator.link}</a></p>}
     </section>
-  </article>
-</Base>
+    <section>
+      <h2>{t.firstEmail}</h2>
+      <ul>
+        {detail.firstEmail.map(prompt => <li>{prompt}</li>)}
+      </ul>
+    </section>
+  </div>
+
+  <section class="related">
+    <h2>{t.related}</h2>
+    {services.filter(other => other !== id).map(other => (
+      <a href={pagePath(other, lang)} data-service={other}>{t.items[other].title} <span aria-hidden="true">→</span></a>
+    ))}
+  </section>
+</article>
 
 <style>
   article {
@@ -63,16 +55,10 @@ const { detail } = service;
     border-top: 1px solid var(--rule);
   }
 
-  nav, .related {
+  .related {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-  }
-
-  nav {
-    padding-top: 1.5rem;
-    gap: 0.6rem;
-    font-size: 0.9375rem;
   }
 
   a, em, li::marker {

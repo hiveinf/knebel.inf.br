@@ -43,7 +43,34 @@ export interface UI {
   faq: {
     heading: string;
     emphasis: string;
-    items: Array<{ question: string; paragraphs: string[] }>;
+    items: Array<{ question: string; paragraphs: string[]; showCalculator?: boolean }>;
+  };
+  calculator: {
+    count: string;
+    before: string;
+    after: string;
+    calculate: string;
+    reset: string;
+    saved: string;
+    added: string;
+    same: string;
+    month: string;
+    year: string;
+    pending: string;
+    note: string;
+    countError: string;
+    minutesError: string;
+    name: string;
+    link: string;
+    heading: string;
+    emphasis: string;
+    intro: string;
+    exampleTitle: string;
+    example: string;
+    formula: string;
+    nextTitle: string;
+    next: string;
+    action: string;
   };
   analytics: {
     settings: string;

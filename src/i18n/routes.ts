@@ -2,17 +2,26 @@ import type { Lang } from './index';
 
 export const locales = { pt: 'pt-BR', en: 'en' } as const;
 
-export const slugs = {
-  home: { pt: '', en: '' },
+const serviceSlugs = {
   software: { pt: 'software-sob-medida', en: 'custom-software' },
   consulting: { pt: 'consultoria-em-ti', en: 'it-consulting' },
   support: { pt: 'suporte-tecnico-remoto', en: 'remote-it-support' },
 } satisfies Record<string, Record<Lang, string>>;
 
+export const slugs = {
+  home: { pt: '', en: '' },
+  ...serviceSlugs,
+  calculator: { pt: 'calculadora-de-automacao', en: 'automation-time-savings-calculator' },
+} satisfies Record<string, Record<Lang, string>>;
+
 export type Page = keyof typeof slugs;
 export const pages = Object.keys(slugs) as Page[];
-export const services = pages.filter(page => page !== 'home');
-export type Service = (typeof services)[number];
+export type Service = keyof typeof serviceSlugs;
+export const services = Object.keys(serviceSlugs) as Service[];
+
+export function isService(page: Page): page is Service {
+  return Object.hasOwn(serviceSlugs, page);
+}
 
 export function pagePath(page: Page, lang: Lang) {
   const slug = slugs[page][lang];
