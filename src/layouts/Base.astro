@@ -17,8 +17,7 @@ interface Props {
 
 const { lang, page = 'home' } = Astro.props;
 const t = translations[lang];
-const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
-const analytics = import.meta.env.PROD && id && /^G-[A-Z0-9]{10}$/.test(id);
+const analytics = import.meta.env.PROD && import.meta.env.KNEBEL_GA_ID;
 const { title, description, canonicalURL, urls, structuredData, subject, image } = pageMetadata(page, lang, Astro.site!);
 ---
 
@@ -45,7 +44,7 @@ const { title, description, canonicalURL, urls, structuredData, subject, image }
       <slot />
       <Contact t={t.contact} copy={t.copy} subject={subject} />
     </main>
-    {analytics && <Analytics measurementId={id} lang={lang} page={page} />}
+    {analytics && <Analytics measurementId={analytics} lang={lang} page={page} />}
     <Footer settingsLabel={analytics ? t.analytics.settings : undefined} />
   </body>
 </html>

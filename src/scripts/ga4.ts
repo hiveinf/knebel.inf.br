@@ -70,13 +70,16 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
   }
 
   function disable() {
-    if (!enabled) return;
-    enabled = false;
-    window[disabledKey] = true;
-    gtag('consent', 'update', { analytics_storage: 'denied' });
+    if (enabled) {
+      enabled = false;
+      window[disabledKey] = true;
+      gtag('consent', 'update', { analytics_storage: 'denied' });
+    }
 
     try {
+      const cookies = document.cookie.split(';').map(cookie => cookie.trim().split('=')[0]);
       for (const name of ['_ga', '_ga_' + measurementId.slice(2)]) {
+        if (!cookies.includes(name)) continue;
         const expiry = `${name}=; Max-Age=0; Path=/; Secure`;
         document.cookie = expiry;
         document.cookie = expiry + '; Domain=' + location.hostname;
