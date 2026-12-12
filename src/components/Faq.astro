@@ -1,17 +1,19 @@
 ---
-import type { UI } from '../i18n/types';
+import { translations, type Lang } from '../i18n';
+import { pagePath } from '../i18n/routes';
 
 interface Props {
-  t: UI['faq'];
+  lang: Lang;
 }
 
-const { t } = Astro.props;
+const { lang } = Astro.props;
+const { faq: t, calculator } = translations[lang];
 ---
 
 <section class="faq" id="duvidas" aria-labelledby="faq-title">
   <h2 id="faq-title">{t.heading} <em>{t.emphasis}</em></h2>
   <div>
-    {t.items.map(({ question, paragraphs }, index) => (
+    {t.items.map(({ question, paragraphs, showCalculator }, index) => (
       <details open={index === 0}>
         <summary>
           {question}
@@ -21,6 +23,7 @@ const { t } = Astro.props;
           </svg>
         </summary>
         {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {showCalculator && <p><a href={pagePath('calculator', lang)}>{calculator.link}</a></p>}
       </details>
     ))}
   </div>
@@ -79,7 +82,7 @@ const { t } = Astro.props;
     display: none;
   }
 
-  .faq summary:hover, .faq details[open] summary {
+  .faq a, .faq summary:hover, .faq details[open] summary {
     color: var(--blue);
   }
 

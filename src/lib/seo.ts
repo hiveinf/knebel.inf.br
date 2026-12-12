@@ -1,5 +1,5 @@
 import { translations, type Lang } from '../i18n';
-import { alternates, locales, pagePath, type Page } from '../i18n/routes';
+import { alternates, isService, locales, pagePath, type Page } from '../i18n/routes';
 
 const DEFAULT_TITLES: Record<Lang, string> = {
   pt: 'Knebel & Knebel | Consultoria em TI e Desenvolvimento de Software',
@@ -8,9 +8,10 @@ const DEFAULT_TITLES: Record<Lang, string> = {
 
 export function pageMetadata(page: Page, lang: Lang, base: URL) {
   const t = translations[lang];
-  const service = page === 'home' ? undefined : t.services.items[page];
-  const title = service ? `${service.detail.name} | Knebel & Knebel` : DEFAULT_TITLES[lang];
-  const description = service?.detail.intro ?? t.hero.description;
+  const service = isService(page) ? t.services.items[page] : undefined;
+  const detail = page === 'calculator' ? t.calculator : service?.detail;
+  const title = detail ? `${detail.name} | Knebel & Knebel` : DEFAULT_TITLES[lang];
+  const description = detail?.intro ?? t.hero.description;
   const site = base.origin;
   const urls = alternates(page, base);
   const canonicalURL = urls[locales[lang]];
@@ -48,28 +49,31 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     description,
     inLanguage: locales[lang],
     publisher: provider,
-    mainEntity: service ? { '@id': `${canonicalURL}#service` } : provider,
+    mainEntity: service ? { '@id': `${canonicalURL}#service` } : page === 'home' ? provider : undefined,
   };
 
   const graph: object[] = [organization, webPage];
   if (service) {
     graph.push({
       '@type': 'Service',
-      '@id': webPage.mainEntity['@id'],
+      '@id': `${canonicalURL}#service`,
       name: service.detail.name,
       url: canonicalURL,
       description,
       provider,
       areaServed: organization.areaServed,
-    }, {
+    });
+  }
+  if (detail) {
+    graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: t.services.home, item: new URL(pagePath('home', lang), base).href },
-        { '@type': 'ListItem', position: 2, name: service.title, item: canonicalURL },
+        { '@type': 'ListItem', position: 2, name: service?.title ?? detail.name, item: canonicalURL },
       ],
     });
   }
 
   const structuredData = { '@context': 'https://schema.org', '@graph': graph };
-  return { title, description, canonicalURL, urls, structuredData };
+  return { title, description, canonicalURL, urls, structuredData, subject: detail?.name };
 }
