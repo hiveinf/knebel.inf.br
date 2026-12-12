@@ -32,9 +32,9 @@ com as consultas do Search Console e as conversas recebidas.
 
 | Necessidade | Busca em português | Busca em inglês | Resposta esperada antes do contato |
 | --- | --- | --- | --- |
-| Evitar trabalho repetido | desenvolvimento de software sob medida | custom software development | Quando integrar ferramentas e quando criar um sistema. Qual tarefa descrever. |
-| Escolher ferramentas | consultoria em TI para empresas | IT consulting for businesses | Como comparar alternativas, custos e restrições antes de migrar. |
-| Resolver uma dificuldade | suporte técnico remoto e treinamento | remote IT support and training | Como distinguir uma falha de uma dúvida de uso e pedir ajuda com segurança. |
+| Evitar trabalho repetido | desenvolvimento de software sob medida <br> `/pt/software-sob-medida/` | custom software development <br> `/en/custom-software/` | Quando integrar ferramentas e quando criar um sistema. Qual tarefa descrever. |
+| Escolher ferramentas | consultoria em TI para empresas <br> `/pt/consultoria-em-ti/` | IT consulting for businesses <br> `/en/it-consulting/` | Como comparar alternativas, custos e restrições antes de migrar. |
+| Resolver uma dificuldade | suporte técnico remoto e treinamento <br> `/pt/suporte-tecnico-remoto/` | remote IT support and training <br> `/en/remote-it-support/` | Como distinguir uma falha de uma dúvida de uso e pedir ajuda com segurança. |
 
 Usar a página inicial para apresentar a empresa, a sede em Ijuí e o atendimento
 remoto em português e inglês. Levar cada campanha à página do serviço no idioma

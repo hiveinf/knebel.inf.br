@@ -1,3 +1,20 @@
+import type { Service } from './routes';
+
+interface ServiceInfo {
+  title: string;
+  description: string;
+  detail: {
+    name: string;
+    heading: string;
+    emphasis: string;
+    intro: string;
+    action: string;
+    exampleTitle: string;
+    example: string[];
+    firstEmail: string[];
+  };
+}
+
 export interface UI {
   nav: {
     services: string;
@@ -17,7 +34,11 @@ export interface UI {
   };
   services: {
     heading: string;
-    items: Record<'software' | 'consulting' | 'support', { title: string; description: string }>;
+    home: string;
+    breadcrumb: string;
+    related: string;
+    firstEmail: string;
+    items: Record<Service, ServiceInfo>;
   };
   faq: {
     heading: string;
