@@ -9,13 +9,23 @@ const site = new URL(config.site);
 
 // Read markup only. Never run scripts or follow links found in remote HTML.
 function metadata(html) {
-  const fields = { alternate: [] };
+  const fields = { alternate: [], icons: [], 'JSON-LD': [] };
   function visit(node) {
     const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
     if (node.tagName === 'html') fields.lang = attrs.lang;
     if (node.tagName === 'title') fields.title = node.childNodes[0]?.value;
     if (node.tagName === 'link' && attrs.rel === 'canonical') fields.canonical = attrs.href;
     if (node.tagName === 'link' && attrs.rel === 'alternate') fields.alternate.push(attrs.hreflang + '=' + attrs.href);
+    if (node.tagName === 'link' && ['icon', 'apple-touch-icon'].includes(attrs.rel)) {
+      fields.icons.push([attrs.rel, attrs.href, attrs.type, attrs.sizes]);
+    }
+    if (node.tagName === 'script' && attrs.type === 'application/ld+json') {
+      try {
+        fields['JSON-LD'].push(JSON.parse(node.childNodes[0]?.value));
+      } catch {
+        throw new Error('JSON-LD inválido');
+      }
+    }
     if (node.tagName === 'meta') {
       const key = attrs.name ?? attrs.property;
       if (['description', 'robots', 'googlebot'].includes(key) || /^(og|twitter):/.test(key)) fields[key] = attrs.content;
@@ -25,6 +35,8 @@ function metadata(html) {
   }
   visit(parse(html));
   fields.alternate = fields.alternate.sort().join(' ');
+  fields.icons = JSON.stringify(fields.icons);
+  fields['JSON-LD'] = JSON.stringify(fields['JSON-LD']);
   fields.google = /googletagmanager\.com|google-analytics\.com|analytics_storage/.test(html);
   return fields;
 }
@@ -34,7 +46,8 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
   if (!files.includes('index.html') || files.length < 3) throw new Error('Execute npm run build antes da conferência.');
   const local = file => readFileSync(directory + '/' + file, 'utf8');
   const errors = [];
-  const cards = new Set();
+  const icons = globSync('marca/*.png', { cwd: directory });
+  const images = new Set(icons.map(file => new URL(file, site).href));
   let checked = 0;
 
   async function check(url, verify) {
@@ -63,6 +76,8 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
       const blocked = paths.filter(path => !robots.isAllowed(new URL(path, site).href, agent));
       if (blocked.length) errors.push(`${robotsURL} - ${agent} sem acesso a /${blocked.join(', /')}`);
     }
+    const blocked = icons.filter(file => !robots.isAllowed(new URL(file, site).href, 'Googlebot-Image'));
+    if (blocked.length) errors.push(`${robotsURL} - Googlebot-Image sem acesso a /${blocked.join(', /')}`);
   });
   await check(sitemap, async response => {
     requireStatus(response, 200);
@@ -74,7 +89,7 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     const missing = file === '404.html';
     const path = missing ? 'pagina-inexistente-de-teste/' : file.replace(/index\.html$/, '');
     const expected = metadata(local(file));
-    if (expected['og:image']) cards.add(expected['og:image']);
+    if (expected['og:image']) images.add(expected['og:image']);
     await check(new URL(path, site), async response => {
       requireStatus(response, missing ? 404 : 200);
       if (!missing && /\b(noindex|none)\b/i.test(response.headers.get('x-robots-tag') ?? '')) {
@@ -87,13 +102,18 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     });
   }
 
-  for (const url of cards) {
-    if (new URL(url).origin !== site.origin) throw new Error('Imagem fora do domínio do site.');
+  for (const url of images) {
+    const { pathname, origin } = new URL(url);
+    if (origin !== site.origin) throw new Error('Imagem fora do domínio do site.');
+    const expected = await sharp(directory + pathname).metadata();
     await check(url, async response => {
       requireStatus(response, 200);
-      if (!response.headers.get('content-type')?.startsWith('image/jpeg')) throw new Error('esperava image/jpeg');
+      const mime = 'image/' + expected.format;
+      if (response.headers.get('content-type')?.split(';')[0] !== mime) throw new Error('esperava ' + mime);
       const image = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
-      if (image.width !== 1200 || image.height !== 630 || image.format !== 'jpeg') throw new Error('imagem inválida');
+      if (image.width !== expected.width || image.height !== expected.height || image.format !== expected.format) {
+        throw new Error('imagem diferente do formato ou das dimensões do build');
+      }
     });
   }
 

@@ -18,13 +18,25 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   const urls = alternates(page, base);
   const canonicalURL = urls[locales[lang]];
 
-  const organization = {
+  const brand = {
     '@type': 'Organization',
     '@id': `${site}/#organization`,
     name: 'Knebel & Knebel',
     legalName: 'Knebel & Knebel LTDA',
     url: `${site}/`,
-    logo: `${site}/favicon.svg`,
+    logo: `${site}/marca/512.png`,
+  };
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    name: brand.name,
+    url: brand.url,
+    inLanguage: Object.values(locales),
+    publisher: brand,
+  };
+  const organization = {
+    ...brand,
     image: `${site}/og-image.jpg`,
     description: t.hero.description,
     taxID: '43.442.156/0001-35',
@@ -39,7 +51,7 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
       addressCountry: 'BR',
     },
     areaServed: 'Worldwide',
-    knowsLanguage: ['pt-BR', 'en'],
+    knowsLanguage: website.inLanguage,
   };
 
   const provider = { '@id': organization['@id'] };
@@ -50,6 +62,7 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     name: title,
     description,
     inLanguage: locales[lang],
+    isPartOf: { '@id': website['@id'] },
     publisher: provider,
     image: image.url,
     mainEntity: service ? { '@id': `${canonicalURL}#service` } : page === 'home' ? provider : undefined,
@@ -78,5 +91,5 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   }
 
   const structuredData = { '@context': 'https://schema.org', '@graph': graph };
-  return { title, description, canonicalURL, urls, structuredData, image, subject: detail?.name };
+  return { title, description, canonicalURL, urls, website, structuredData, image, subject: detail?.name };
 }
