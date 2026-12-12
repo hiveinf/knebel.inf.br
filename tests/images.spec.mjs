@@ -1,6 +1,27 @@
 import { statSync } from 'node:fs';
 import { test, expect } from './site.mjs';
 
+test('a abertura antecipa as duas fontes locais, sem duplicar downloads nem ultrapassar 64 KiB', async ({ page }) => {
+  const requests = [];
+  page.on('request', request => {
+    if (request.resourceType() === 'font') requests.push(new URL(request.url()).pathname);
+  });
+  for (const path of ['/pt/', '/en/remote-it-support/', '/pt/calculadora-de-automacao/']) {
+    requests.length = 0;
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const bytes = requests.reduce((sum, file) => sum + statSync('dist' + file).size, 0);
+    expect(bytes, path).toBeLessThanOrEqual(64 * 1024);
+    const hints = await page.locator('link[rel=preload][as=font][crossorigin]').evaluateAll(links =>
+      links.map(link => new URL(link.href).pathname)
+    );
+    expect(hints).toHaveLength(2);
+    expect(requests.sort()).toEqual(hints.sort());
+    expect(hints.some(path => path.includes('newsreader-latin-400-italic'))).toBe(true);
+    expect(hints.some(path => path.includes('dm-sans-latin-wght-normal'))).toBe(true);
+  }
+});
+
 for (const [density, maxBytes] of [[1, 65000], [2, 185000], [3, 310000]]) {
   test.describe(`celular a ${density}x`, () => {
     test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: density });

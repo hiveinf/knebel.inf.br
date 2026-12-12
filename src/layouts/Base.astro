@@ -5,6 +5,8 @@ import Nav from '../components/Nav.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import Favicons from '../components/Favicons.astro';
+import sans from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import italic from '@fontsource/newsreader/files/newsreader-latin-400-italic.woff2?url';
 import '../styles/global.css';
 import { translations, type Lang } from '../i18n/index';
 import { locales, type Page } from '../i18n/routes';
@@ -26,6 +28,8 @@ const { title, description, canonicalURL, urls, structuredData, subject, image }
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" href={sans} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={italic} crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fff7e8" />
