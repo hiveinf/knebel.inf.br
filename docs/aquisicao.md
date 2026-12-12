@@ -23,11 +23,21 @@ respondeu 200. A ação pendente na infraestrutura está no passo 2 abaixo. O
 `robots.txt` servido pelo proxy permitia acesso de Googlebot e Bingbot aos destinos
 testados. Isso não confirma indexação nem acesso à propriedade do Search Console.
 
+### O que pode ser usado antes do lançamento
+
+| Frente | Evidência em 12/12/2026 | Critério para avançar |
+| --- | --- | --- |
+| Divulgação | O filtro do kit confirmou `/pt/` e `/en/`. Os oito destinos internos responderam 404. | Distribuir somente links do [pacote de destinos publicados](#kit-de-divulgação-em-português-e-inglês). Regenerar o pacote quando o site mudar. |
+| Atendimento | A equipe pode contar pedidos recebidos por e-mail sem depender de cookies. | Registrar o mês de entrada e atualizar a mesma oportunidade quando virar proposta ou contrato. |
+| Busca | O sitemap público ainda lista duas páginas. O build inclui dez páginas de conteúdo. | Após publicar, validar o sitemap e conferir as páginas no Search Console com acesso à propriedade. |
+| HTTPS | As entradas HTTP sem `www` ainda respondem 200. | Aplicar a [regra proposta](https.md) na zona autorizada e obter 12 verificações sem divergência. |
+| GA4 | A variável do repositório está ausente. A suíte usa uma tag simulada fora de `dist/`. | Confirmar o fluxo e a configuração de privacidade na conta da empresa antes de fornecer o ID ao workflow. |
+
 ## Ordem das entregas
 
-Revisar e integrar de baixo para cima, começando pelo primeiro item da tabela.
-Cada PR aponta para a branch imediatamente anterior. A primeira base é `main`.
-A revisão deste plano fecha a sequência após a verificação de acessibilidade.
+Revisar e integrar na ordem da tabela. A primeira base é `main`. Cada PR seguinte
+aponta para a branch imediatamente anterior. A documentação pode ser consultada
+antes de integrar o código.
 
 | PR | Entrega | Como conferir |
 | --- | --- | --- |
@@ -43,6 +53,14 @@ A revisão deste plano fecha a sequência após a verificação de acessibilidad
 | [#14](https://github.com/hiveinf/knebel.inf.br/pull/14) | Campanhas | Gerar um link, comparar a rota com o destino e conferir a atribuição após o aceite em ambiente de teste. |
 | [#15](https://github.com/hiveinf/knebel.inf.br/pull/15) | Verificação do domínio | Comparar o site público com o build da revisão implantada e investigar cada diferença. |
 | [#16](https://github.com/hiveinf/knebel.inf.br/pull/16) | Tipos e acessibilidade | Rodar `npm run check` e `npm test`. Testar também por teclado, com leitor de tela e em um celular real. |
+| [#17](https://github.com/hiveinf/knebel.inf.br/pull/17) | Lançamento | Conferir responsáveis, definição de contato qualificado, hipóteses de busca e revisões em 30, 60 e 90 dias. |
+| [#18](https://github.com/hiveinf/knebel.inf.br/pull/18) | E-mail sem decodificação | Bloquear o script de proteção de e-mail e verificar se os três endereços continuam legíveis nos dois idiomas. |
+| [#19](https://github.com/hiveinf/knebel.inf.br/pull/19) | Vencimento da autorização | Simular uma aba suspensa, avançar o relógio e conferir que o próximo clique não gera evento. Sem ID, conferir também os arquivos JavaScript. |
+| [#20](https://github.com/hiveinf/knebel.inf.br/pull/20) | Marca | Conferir os três PNGs quadrados e as referências à empresa e ao site no JSON-LD. |
+| [#21](https://github.com/hiveinf/knebel.inf.br/pull/21) | HTTPS | Rodar `npm run verificar:https` antes e depois da mudança no proxy. O PR não altera a zona. |
+| [#22](https://github.com/hiveinf/knebel.inf.br/pull/22) | Kit de divulgação | Extrair o ZIP, mudar de canal, copiar o texto e conferir a leitura do QR. Verificar as exclusões do modo `--publicados`. |
+| [#23](https://github.com/hiveinf/knebel.inf.br/pull/23) | Fontes | Conferir a abertura sem cache. As duas fontes locais devem carregar uma vez cada e somar até 64 KiB. |
+| [#24](https://github.com/hiveinf/knebel.inf.br/pull/24) | Arquivos publicados | Simular um módulo ausente, CSS antigo e fontes com tipo incorreto. Confirmar que o verificador identifica as diferenças. |
 
 Antes de integrar cada sucessor, conferir a base, os commits do diff e o CI.
 Se o projeto usar squash, reaplicar os commits exclusivos das camadas seguintes
@@ -80,7 +98,7 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    nomes do site e preservam o caminho e a consulta. O deploy do site por si só
    não instala a regra.
 3. **A equipe de engenharia** deve rodar `npm ci`, `npx playwright install chromium --only-shell` e
-   `npm test` com Node 24. A partir do PR #16, incluir `npm run check`. Verificar no domínio publicado a resposta 200 das páginas,
+   `npm run check` e `npm test` com Node 24. Verificar no domínio publicado a resposta 200 das páginas,
    o 404 de uma URL inexistente, as âncoras, a navegação por teclado e cada destino
    de e-mail. O Cloudflare pode reescrever esses links após o build.
 4. **O responsável por SEO** deve conferir [robots.txt](https://knebel.inf.br/robots.txt) e
@@ -205,7 +223,7 @@ Usar uma linha por período, serviço, idioma e canal disponíveis. Separar o re
 de busca, o de sessões consentidas e o do atendimento. Em cada fonte, manter o
 mesmo critério de contagem entre períodos. Marcar dados indisponíveis como
 “sem dados” e usar zero somente quando houve medição. Se o denominador for zero,
-deixar a taxa em branco.
+marcar a taxa como indisponível.
 
 | Fonte | Dados a registrar | Como ler |
 | --- | --- | --- |
@@ -213,6 +231,17 @@ deixar a taxa em branco.
 | GA4 após aceite | Período, origem e mídia, campanha, página de entrada, idioma, sessões, sessões com uso da calculadora, sessões com contato por clique ou cópia | O grupo de conteúdo indica a página onde ocorreu o evento. Escolher a página de entrada para avaliar qual conteúdo trouxe a visita. |
 | Atendimento | Mês da primeira conversa, serviço, idioma, canal declarado, pedidos novos, qualificados, propostas e contratos | Usar “desconhecido” quando a origem não foi informada. Atualizar o mês de entrada quando uma proposta antiga avançar. |
 | Histórico de testes | Data, responsável, mudança, URL, público, hipótese, indicador escolhido, resultado e próxima decisão | Registrar quando o ID foi configurado, quando o proxy mudou e quando uma campanha começou ou terminou. |
+
+Para fechar o mês, usar o primeiro dia como chave. Separar as contagens em
+`Atendimento`, `Busca` e `Analytics`. Registrar decisões em `Ações`. No
+`Resumo`, conferir as linhas excluídas antes de comparar serviços. Reunir
+duplicatas do mesmo mês e recorte em uma linha, corrigir contagens incoerentes
+e manter as lacunas identificadas. Usar a razão entre os totais do período
+para calcular as taxas. A média simples das taxas das páginas dá o mesmo
+peso a páginas com volumes diferentes.
+
+Guardar a planilha de trabalho em local privado. Manter arquivos de atendimento,
+exportações de ferramentas e resultados comerciais fora do Git e de `dist/`.
 
 No fim de cada revisão, escolher uma ação com responsável e data. Se as buscas
 corretas já trazem visitas e os pedidos não avançam, entrevistar a equipe que
