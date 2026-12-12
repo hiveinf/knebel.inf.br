@@ -1,13 +1,20 @@
-# Knebel & Knebel - CLAUDE.md
+# Knebel & Knebel - AGENTS.md
 
 ## Projeto
 
 Site institucional estático da Knebel & Knebel LTDA (CNPJ 43.442.156/0001-35).
 Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no GitHub Pages (knebel.inf.br).
-Commits sem prefixo Jira.
+
+## Convenções
+
+- Preserve as personalizações locais ao incorporar mudanças do repositório remoto.
+- Em todo texto que escrever ou editar, inclusive no chat, em issues e em revisões, evite U+2013 e U+2014. Use hífen simples ou reformule a frase. Em intervalos numéricos, prefira “a”.
+- Faça commits sem prefixo Jira.
+- Mantenha o conteúdo público em português e inglês. Ao adicionar uma rota, registre as duas versões em `src/i18n/routes.ts` e confira os links entre idiomas e o sitemap.
 
 ## Comandos
 
+- Use Node.js 24, como no GitHub Actions, e instale as dependências com `npm ci`.
 - `npm run dev` - servidor local em http://localhost:4321
 - `npm run build` - gera dist/ (verificação obrigatória antes de commitar)
 - `npm test` - build e testes do HTML estático no Chromium. Instale o navegador uma vez com `npx playwright install chromium --only-shell`.
