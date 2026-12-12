@@ -1,0 +1,114 @@
+---
+import Favicons from '../components/Favicons.astro';
+import Footer from '../components/Footer.astro';
+import { languages, translations } from '../i18n';
+import { locales, pagePath, services } from '../i18n/routes';
+import { illustrationProps } from '../lib/images';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 | {translations.pt.notFound} | {translations.en.notFound} | Knebel &amp; Knebel</title>
+    <meta name="robots" content="noindex" />
+    <Favicons />
+  </head>
+  <body>
+    <header>
+      <img src="/favicon.svg" width="44" height="36" alt="" />
+      Knebel &amp; Knebel
+    </header>
+    <main>
+      <h1>404 <img {...illustrationProps('consulting')} sizes="6rem" alt="" /></h1>
+      <div class="paths">
+        {languages.map(lang => {
+          const t = translations[lang];
+          const home = pagePath('home', lang);
+          return (
+            <nav lang={locales[lang]} aria-labelledby={lang}>
+              <h2 id={lang}>{t.notFound}</h2>
+              <ul>
+                <li><a href={home}>{t.services.home}</a></li>
+                {services.map(id => <li><a href={pagePath(id, lang)}>{t.services.items[id].title}</a></li>)}
+                <li><a href={pagePath('calculator', lang)}>{t.calculator.name}</a></li>
+                <li><a href={home + '#contato'}>{t.nav.contact}</a></li>
+              </ul>
+            </nav>
+          );
+        })}
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header, main {
+    width: var(--content);
+    margin-inline: auto;
+  }
+
+  header, h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  header {
+    padding-block: 1.5rem;
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -0.05em;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  main {
+    flex: 1;
+    padding-block: clamp(2rem, 5vw, 5rem);
+  }
+
+  h1 {
+    color: var(--blue);
+    font-size: clamp(4rem, 8vw, 7rem);
+    margin-bottom: 2rem;
+  }
+
+  h1 img {
+    width: min(0.9em, 6rem);
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    gap: 2.5rem;
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 3vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--blue);
+    font-weight: 550;
+  }
+</style>

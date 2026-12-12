@@ -165,6 +165,7 @@ export const en: UI = {
     revoke: 'Withdraw consent',
     keep: 'Keep enabled',
   },
+  notFound: 'Page not found',
   share: {
     home: 'Knebel & Knebel beside a radio telescope in the mountains.',
     calculator: { heading: 'Time savings', emphasis: 'calculator' },
