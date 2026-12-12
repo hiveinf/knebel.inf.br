@@ -1,7 +1,7 @@
 import type { Lang } from '../i18n';
 import type { Page } from '../i18n/routes';
 
-export const sources = ['linkedin', 'instagram', 'facebook', 'google', 'whatsapp', 'newsletter', 'partners', 'parceiros'];
+export const sources = ['linkedin', 'instagram', 'facebook', 'google', 'whatsapp', 'newsletter', 'partners', 'parceiros', 'print'];
 export const media = ['social', 'email', 'referral', 'organic', 'cpc', 'qr'];
 export const campaigns = {
   home: { pt: 'institucional', en: 'institucional' },
