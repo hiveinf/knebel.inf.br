@@ -15,7 +15,9 @@ function published(directory) {
       return new Response(readFileSync(directory + '/404.html'), { status: 404 });
     }
     const file = directory + pathname + (pathname.endsWith('/') ? 'index.html' : '');
-    const type = file.endsWith('.jpg') ? 'image/jpeg' : file.endsWith('.png') ? 'image/png' : 'text/html';
+    const type = {
+      jpg: 'image/jpeg', png: 'image/png', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2',
+    }[file.split('.').at(-1)] ?? 'text/html';
     return new Response(readFileSync(file), { headers: { 'content-type': type } });
   };
 }
@@ -156,4 +158,33 @@ test('identifica mudanças na marca e bloqueios aos ícones após a publicação
   expect(failures).toMatch(/br\/ .*JSON-LD/);
   expect(failures).toMatch(/en\/ .*icon/);
   expect(failures).toMatch(/180.png.*imagem/);
+});
+
+test('detecta a falta do módulo de consentimento e recursos alterados sem pedir URLs recebidas do proxy', async () => {
+  const directory = '.astro/test-ga4';
+  const baseline = published(directory);
+  const calls = [];
+  const { errors } = await checkPublication({ directory, request: async (input, options) => {
+    const { pathname } = new URL(input);
+    calls.push(pathname);
+    if (pathname.endsWith('.js')) return new Response(null, { status: 404 });
+    if (pathname.endsWith('.css')) return new Response('antigo', { headers: { 'content-type': 'text/css' } });
+    if (pathname.endsWith('.woff2')) return new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
+    const response = await baseline(input, options);
+    if (pathname === '/pt/') {
+      return new Response((await response.text()).replace(/src="\/_astro\/[^"]+\.js"/, 'src="/_astro/outro.js"'));
+    }
+    if (pathname === '/en/') {
+      return new Response((await response.text()).replace(/<script type="module">.*?<\/script>/s, ''));
+    }
+    return response;
+  } });
+  const failures = errors.join('\n');
+  expect(failures).toMatch(/\.js .*HTTP 404/);
+  expect(failures).toMatch(/\.css .*conteúdo/);
+  expect(failures).toMatch(/\.woff2 .*font\/woff2/);
+  expect(failures).toMatch(/pt\/ .*recursos/);
+  expect(failures).toMatch(/en\/ .*scripts/);
+  expect(calls.filter(path => path.endsWith('.js'))).toHaveLength(1);
+  expect(calls).not.toContain('/_astro/outro.js');
 });
