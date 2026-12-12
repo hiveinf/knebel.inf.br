@@ -116,6 +116,7 @@ depender da publicação anterior.
 | HTTP 404 em uma rota prevista ou cartão social | Conferir a revisão publicada pelo Pages, o caminho, as letras maiúsculas e o cache do proxy. |
 | Título, idioma, canonical ou cartão divergente | Comparar o HTML entregue com o arquivo de `dist/`. Conferir cache e transformações do proxy. |
 | Marca, ícones ou JSON-LD divergentes | Conferir o nome e o publicador na raiz, os identificadores de site e empresa nas traduções e o acesso de Googlebot-Image a `/marca/`. |
+| Scripts, estilos ou fontes divergentes | Verificar se o HTML e os arquivos de `/_astro/` pertencem ao mesmo build. Conferir o tipo de conteúdo, o cache e as transformações do proxy. O verificador compara os arquivos locais sem executar os scripts recebidos. |
 | Analytics divergente | Conferir o ID público do build e se há outra tag injetada por fora do site. Em caso de ativação imprevista, retirar a variável, republicar e conferir de novo. |
 | Sitemap ou indexação | Conferir o XML, o cabeçalho `X-Robots-Tag` e as regras de Googlebot e Bingbot. O [Cloudflare pode acrescentar regras](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) para outros robôs. Preservar as preferências da empresa. |
 | URL inexistente responde 200 | Verificar se o proxy ou a hospedagem está substituindo o 404 por uma página inicial. A resposta deve manter o status 404 e mostrar as opções de navegação. |
