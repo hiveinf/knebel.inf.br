@@ -97,6 +97,7 @@ export interface UI {
     manual: string;
   };
   contact: {
+    at: string;
     heading: string;
     description: string;
     emphasis: string;

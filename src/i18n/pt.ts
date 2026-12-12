@@ -181,6 +181,7 @@ export const pt: UI = {
     manual: 'A cópia automática não está disponível. Use a opção Copiar do seu dispositivo.',
   },
   contact: {
+    at: 'arroba',
     heading: 'Vamos',
     emphasis: 'conversar?',
     description: 'Atendemos remotamente em qualquer país, em português ou inglês.',

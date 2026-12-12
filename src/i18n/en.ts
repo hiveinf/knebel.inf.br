@@ -181,6 +181,7 @@ export const en: UI = {
     manual: 'Automatic copying is unavailable. Use the Copy action on your device.',
   },
   contact: {
+    at: 'at',
     heading: 'Let’s',
     emphasis: 'talk.',
     description: 'Remote service worldwide in Portuguese and English.',

@@ -10,6 +10,11 @@ interface Props {
 
 const { t, copy, subject } = Astro.props;
 const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(subject) : ''}`;
+const readable = (email: string) => email.replace('@', ` [${t.at}] `);
+const partners = [
+  { name: 'Francisco', email: 'francisco@knebel.inf.br', site: 'franciscoknebel.com' },
+  { name: 'Norberto', email: 'norberto@knebel.inf.br', site: 'norberto.knebel.inf.br' },
+];
 ---
 
 <section class="contact" id="contato">
@@ -22,20 +27,19 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
           <path d="M5 19 19 5M5 5h14v14" />
         </svg>
       </a>
+      <span class="manual">{readable(t.email)}</span>
       <CopyButton target="email" t={copy} />
       <p>{t.description}</p>
     </div>
     <div class="partners">
-      <div>
-        <h3>Francisco</h3>
-        <a data-email="partner" href="mailto:francisco@knebel.inf.br">francisco@knebel.inf.br</a>
-        <a href="https://franciscoknebel.com" target="_blank" rel="noopener noreferrer">franciscoknebel.com <span aria-hidden="true">↗</span></a>
-      </div>
-      <div>
-        <h3>Norberto</h3>
-        <a data-email="partner" href="mailto:norberto@knebel.inf.br">norberto@knebel.inf.br</a>
-        <a href="https://norberto.knebel.inf.br" target="_blank" rel="noopener noreferrer">norberto.knebel.inf.br <span aria-hidden="true">↗</span></a>
-      </div>
+      {partners.map(({ name, email, site }) => (
+        <div>
+          <h3>{name}</h3>
+          <a data-email="partner" href={`mailto:${email}`}>{email}</a>
+          <span class="manual">{readable(email)}</span>
+          <a href={`https://${site}`} target="_blank" rel="noopener noreferrer">{site} <span aria-hidden="true">↗</span></a>
+        </div>
+      ))}
     </div>
   </div>
 </section>
@@ -91,5 +95,20 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
 
   .partners a:hover {
     text-decoration: underline;
+  }
+
+  /* If the proxy's decoder is blocked, keep an address visitors can type. */
+  .manual, a[data-email]:has([data-cfemail]) {
+    display: none;
+  }
+
+  a[data-email]:has([data-cfemail]) + .manual {
+    display: block;
+    line-height: 1.6;
+  }
+
+  .general + .manual {
+    margin-top: 1.5rem;
+    font-weight: 600;
   }
 </style>
