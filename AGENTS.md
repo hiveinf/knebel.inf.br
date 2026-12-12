@@ -21,6 +21,7 @@ Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no Gi
 - `npm test` - build e testes do HTML estático no Chromium, incluindo acessibilidade com axe. Instale o navegador uma vez com `npx playwright install chromium --only-shell`.
 - `npm run preview` - preview do build estático
 - `npm run --silent campanha -- --help` - opções para montar um link de divulgação com valores reconhecidos pelo Analytics
+- `npm run verificar:https` - confere o domínio público com e sem `www`, em HTTP e HTTPS, sem depender do build.
 - `npm run verificar:publicacao` - compara a publicação com o build local. Use a mesma revisão e configuração de Analytics do deploy. O comando faz leituras no domínio público.
 
 ## Guia visual

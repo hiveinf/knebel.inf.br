@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, origin } from './site.mjs';
 import { checkPublication } from '../scripts/verificar-publicacao.mjs';
+import { checkHttps } from '../scripts/verificar-https.mjs';
 
 function published(directory) {
   return async (url, options) => {
@@ -66,8 +67,49 @@ test('aceita a normalização permanente em duas etapas e nunca segue outro dom�
   };
   const { errors } = await checkPublication({ request });
   expect(calls).not.toContain('fora.example.org');
-  expect(errors).toHaveLength(1);
-  expect(errors[0]).toMatch(/^http:\/\/knebel\.inf\.br/);
+  expect(errors).toHaveLength(3);
+  for (const error of errors) expect(error).toMatch(/^http:\/\/knebel\.inf\.br/);
+});
+
+test('a regra proposta restringe a migração aos dois hosts em HTTP e mantém caminho e consulta', () => {
+  const rule = JSON.parse(readFileSync('infra/cloudflare/https.json', 'utf8'));
+  const { hostname } = new URL(origin);
+  expect(rule.expression).toBe(`(not ssl and http.host in {"${hostname}" "www.${hostname}"})`);
+  expect(rule.action).toBe('redirect');
+  expect(rule.action_parameters.from_value).toEqual({
+    target_url: { expression: `concat("${origin}", http.request.uri.path)` },
+    status_code: 301, preserve_query_string: true,
+  });
+});
+
+test('confere HTTP, HTTPS e www sem depender da versão publicada ou seguir respostas externas', async () => {
+  const calls = [];
+  const result = await checkHttps({ request: async (input, options) => {
+    expect(options.redirect).toBe('manual');
+    const url = new URL(input);
+    calls.push(url.href);
+    if (url.origin === origin) {
+      if (url.pathname === '/en/') return Response.redirect(url, 301);
+      return new Response('qualquer revisão publicada');
+    }
+    if (url.origin === 'http://knebel.inf.br') {
+      if (url.pathname === '/') return new Response(null, { status: 301 });
+      if (url.pathname === '/pt/') return Response.redirect('https://fora.example.org/', 301);
+    }
+    if (url.origin === 'https://www.knebel.inf.br' && url.pathname === '/pt/') url.searchParams.delete('utm_medium');
+    if (url.origin === 'http://www.knebel.inf.br' && url.pathname === '/en/') {
+      return Response.redirect(origin + url.pathname + url.search, 302);
+    }
+    return Response.redirect(origin + url.pathname + url.search, 301);
+  } });
+  expect(calls).toHaveLength(12);
+  expect(calls.join(' ')).not.toContain('fora.example.org');
+  expect(result.errors).toHaveLength(5);
+  const failures = result.errors.join('\n');
+  expect(failures).toMatch(/en\/.*esperado 200/);
+  expect(failures).toContain('Location');
+  expect(failures).toMatch(/pt\/.*campanha/);
+  expect(failures).toMatch(/302.*esperado 301/);
 });
 
 test('respeita as regras adicionais do proxy e detecta bloqueios de busca', async () => {

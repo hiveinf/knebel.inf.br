@@ -4,6 +4,7 @@ import { parse } from 'parse5';
 import robotsParser from 'robots-parser';
 import sharp from 'sharp';
 import config from '../astro.config.mjs';
+import { checkHttps } from './verificar-https.mjs';
 
 const site = new URL(config.site);
 
@@ -117,23 +118,8 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     });
   }
 
-  const path = '/pt/?utm_source=linkedin';
-  const destination = new URL(path, site).href;
-  const http = 'http://' + site.host + path;
-  const www = 'https://www.' + site.host + path;
-  const both = 'http://www.' + site.host + path;
-  // Check each host independently. The double alias may normalize protocol and host in two steps.
-  for (const url of [http, www, both]) {
-    await check(url, async response => {
-      await response.body?.cancel();
-      if (![301, 308].includes(response.status)) throw new Error(`HTTP ${response.status}, esperado 301 ou 308`);
-      const next = new URL(response.headers.get('location'), url).href;
-      if (next !== destination && !(url === both && [http, www].includes(next))) {
-        throw new Error('destino diferente da URL HTTPS canônica com a campanha');
-      }
-    });
-  }
-  return { checked, errors };
+  const https = await checkHttps({ request });
+  return { checked: checked + https.checked, errors: [...errors, ...https.errors] };
 }
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
