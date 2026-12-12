@@ -165,6 +165,15 @@ export const en: UI = {
     revoke: 'Withdraw consent',
     keep: 'Keep enabled',
   },
+  share: {
+    home: 'Knebel & Knebel beside a radio telescope in the mountains.',
+    calculator: { heading: 'Time savings', emphasis: 'calculator' },
+    art: {
+      software: 'An engraving of a vintage computer.',
+      consulting: 'An engraving of a compass.',
+      support: 'An engraving of a headset with a microphone.',
+    },
+  },
   copy: {
     email: { label: 'Copy email address', success: 'Email address copied.' },
     questions: { label: 'Copy questions', success: 'Questions copied.' },

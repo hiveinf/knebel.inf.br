@@ -1,0 +1,31 @@
+---
+import type { Lang } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalURL: string;
+  lang: Lang;
+  image: { url: string; alt: string };
+}
+
+const { title, description, canonicalURL, lang, image } = Astro.props;
+---
+
+<meta property="og:site_name" content="Knebel & Knebel" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
+<meta property="og:locale:alternate" content={lang === 'pt' ? 'en_US' : 'pt_BR'} />
+<meta property="og:image" content={image.url} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={image.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image.url} />
+<meta name="twitter:image:alt" content={image.alt} />
