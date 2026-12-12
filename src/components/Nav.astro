@@ -1,6 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
-import type { Lang } from '../i18n/index';
+import { languages, type Lang } from '../i18n/index';
 
 interface Props {
   t: UI['nav'];
@@ -23,7 +23,7 @@ const { t, lang } = Astro.props;
       <ellipse cx="12" cy="12" rx="4.5" ry="10" />
       <path d="M2 12h20" />
     </svg>
-    {['pt', 'en'].map((code) => (
+    {languages.map((code) => (
       code === lang
         ? <span aria-current="page">{code}</span>
         : <a href={`/${code}/`} hreflang={code} aria-label={t.switchTo}>{code}</a>
