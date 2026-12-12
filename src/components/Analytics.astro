@@ -34,7 +34,9 @@ const t = translations[lang].analytics;
 </aside>
 
 <script>
-  import '../scripts/analytics';
+  import { initAnalytics } from '../scripts/analytics';
+  // Omit the client module from the build as well as the HTML when GA4 is off.
+  if (import.meta.env.PROD && import.meta.env.KNEBEL_GA_ID) initAnalytics();
 </script>
 
 <style>

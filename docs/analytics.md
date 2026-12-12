@@ -53,8 +53,11 @@ A tag externa só é solicitada após aceite. A permissão se restringe a `analy
 Os três sinais de anúncios ficam negados. A escolha vale por 180 dias no armazenamento
 local, separada por fluxo. Se o navegador bloquear o armazenamento, vale só na página
 atual. A configuração limita os cookies analíticos a 90 dias, sem renovar a cada acesso.
-A revogação no rodapé interrompe a coleta e tenta apagar `_ga` e o cookie daquele fluxo.
-Ela não apaga o histórico já processado pelo Google.
+A revogação no rodapé e o vencimento da autorização interrompem a coleta. A página
+confere o prazo mesmo se ficar aberta, ao voltar ao primeiro plano e antes de
+registrar uma interação. Sem autorização válida, o site tenta apagar `_ga` e o
+cookie daquele fluxo, inclusive em um novo acesso. Isso não apaga o histórico já
+processado pelo Google.
 
 | Evento | Disparo | Parâmetros adicionais |
 | --- | --- | --- |

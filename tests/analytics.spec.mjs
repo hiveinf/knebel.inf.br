@@ -226,6 +226,56 @@ test.describe('com ID', () => {
     expect(await commands(page)).toEqual([]);
   });
 
+  test('o aceite vence com a página aberta e pode ser renovado sem duplicar a visita', async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript(id => {
+      localStorage.setItem('knebel:analytics:v1:' + id, JSON.stringify({
+        choice: 'granted', expires: Date.now() + 30_000,
+      }));
+    }, id);
+    await page.route(tag, route => route.fulfill({
+      contentType: 'text/javascript', body: "document.cookie = '_ga=test; path=/; secure';",
+    }));
+    await page.goto('/pt/');
+    expect((await commands(page)).at(-1)[1]).toBe('page_view');
+    await page.clock.fastForward(31_000);
+    const data = await commands(page);
+    expect(data.at(-1)).toEqual(['consent', 'update', { analytics_storage: 'denied' }]);
+    expect(await page.evaluate(id => window['ga-disable-' + id], id)).toBe(true);
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    expect(await page.context().cookies()).toEqual([]);
+    await page.locator('nav a[href="#contato"]').click();
+    expect(await commands(page)).toEqual(data);
+    await page.getByRole('button', { name: 'Aceitar' }).click();
+    await page.clock.fastForward(25 * 86400 * 1000);
+    await page.locator('nav a[href="#contato"]').click();
+    const after = await commands(page);
+    expect(after.filter(([, name]) => name === 'page_view')).toHaveLength(1);
+    expect(after.at(-1)[1]).toBe('contact_cta_click');
+  });
+
+  test('uma aba suspensa confere a validade antes de registrar o próximo clique', async ({ page }) => {
+    await page.route(tag, route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.clock.setFixedTime(new Date('2026-01-01T00:00:00Z'));
+    await page.goto('/en/');
+    await page.getByRole('button', { name: 'Accept' }).click();
+    await page.clock.setFixedTime(new Date('2026-07-01T00:00:00Z'));
+    await page.locator('nav a[href="#contato"]').click();
+    const data = await commands(page);
+    expect(data.filter(([type]) => type === 'event')).toHaveLength(1);
+    expect(data.at(-1)).toEqual(['consent', 'update', { analytics_storage: 'denied' }]);
+    await expect(page.getByRole('button', { name: 'Accept' })).toBeVisible();
+  });
+
+  test('descarta cookies antigos do fluxo sem iniciar a tag e preserva os demais', async ({ page, context }) => {
+    const cookies = ['_ga', '_ga_0000000000', '_ga_ANOTHER', 'unrelated'];
+    await context.addCookies(cookies.map(name => ({ name, url: origin, value: 'old', secure: true })));
+    await page.goto('/pt/');
+    await expect(page.getByRole('button', { name: 'Aceitar' })).toBeVisible();
+    expect(await commands(page)).toEqual([]);
+    expect((await context.cookies()).map(cookie => cookie.name).sort()).toEqual(['_ga_ANOTHER', 'unrelated']);
+  });
+
   test('o aviso nunca encobre o link que recebe foco pelo teclado', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
