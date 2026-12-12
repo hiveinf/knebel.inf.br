@@ -16,7 +16,7 @@ const { lang } = Astro.params;
 const t = translations[lang];
 ---
 
-<Base lang={lang}>
+<Base lang={lang} description={t.hero.description}>
   <a class="skip-link" href="#conteudo">{t.a11y.skipToContent}</a>
   <Nav t={t.nav} lang={lang} />
   <main id="conteudo">

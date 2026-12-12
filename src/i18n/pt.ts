@@ -13,7 +13,7 @@ export const pt: UI = {
   hero: {
     title: 'Tecnologia',
     emphasis: 'sob medida',
-    description: 'Desenvolvemos software, prestamos consultoria em TI e oferecemos suporte técnico para empresas e pessoas em todo o Brasil.',
+    description: 'Desenvolvimento de software, consultoria em TI e suporte técnico. Atendimento remoto no mundo todo, em português e inglês.',
     ctaPrimary: 'Fale conosco',
     ctaSecondary: 'Ver serviços',
   },
@@ -40,26 +40,36 @@ export const pt: UI = {
     items: [
       {
         question: 'Quando vale a pena criar um sistema sob medida?',
-        answer: 'Se você precisa digitar cada pedido duas vezes, integrar a loja ao sistema de estoque pode bastar. Vale considerar um sistema próprio quando as ferramentas prontas deixam de fora uma etapa essencial do seu trabalho.',
+        paragraphs: [
+          'Um bom sinal é quando sua equipe perde horas toda semana com uma tarefa que as ferramentas disponíveis só resolvem em parte.',
+          'Imagine uma gráfica que já usa um sistema de pedidos. Se a equipe precisa digitar cada venda de novo no sistema financeiro, conectar os dois pode bastar. Já para calcular quantos cartões cabem em cada folha e quanto papel vai sobrar, a gráfica pode encomendar uma calculadora sob medida e manter o sistema atual.',
+          'Se a calculadora poupar 12 minutos por orçamento e a gráfica fizer 100 orçamentos por mês, a equipe ganha 20 horas por mês. Para decidir se vale a pena, compare o valor do tempo que você pouparia e dos erros que evitaria em um ano com o custo de criar e manter a ferramenta nesse período.',
+        ],
       },
       {
         question: 'Vocês atendem pessoas físicas?',
-        answer: 'Sim. Ajudamos tanto quem usa o computador em casa quanto equipes de empresas. Você pode pedir ajuda com um problema técnico ou aprender a usar um programa.',
+        paragraphs: [
+          'Sim. Ajudamos tanto quem usa o computador em casa quanto equipes de empresas. Você pode pedir ajuda com um problema técnico ou aprender a usar um programa.',
+        ],
       },
       {
-        question: 'Preciso estar em Ijuí para ser atendido?',
-        answer: 'Não. Nossa sede fica em Ijuí, no Rio Grande do Sul, e atendemos remotamente em todo o Brasil.',
+        question: 'Vocês atendem clientes de outros países?',
+        paragraphs: [
+          'Sim. Nossa sede fica em Ijuí, no sul do Brasil. Atendemos remotamente pessoas e empresas de qualquer lugar do mundo, em português ou inglês.',
+        ],
       },
       {
         question: 'Como faço o primeiro contato?',
-        answer: 'Envie um e-mail contando o que você quer fazer, qual ferramenta usa hoje e onde está a dificuldade. Se houver uma mensagem de erro, inclua o texto dela sem enviar senhas ou dados pessoais.',
+        paragraphs: [
+          'Envie um e-mail contando o que você quer fazer, qual ferramenta usa hoje e onde está a dificuldade. Se houver uma mensagem de erro, inclua o texto dela sem enviar senhas ou dados pessoais.',
+        ],
       },
     ],
   },
   contact: {
     heading: 'Vamos',
     emphasis: 'conversar?',
-    description: 'De Ijuí, RS, atendemos todo o Brasil de forma remota.',
+    description: 'Atendemos remotamente em qualquer país, em português ou inglês.',
     email: 'contato@knebel.inf.br',
   },
 };

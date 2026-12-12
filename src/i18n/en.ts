@@ -13,7 +13,7 @@ export const en: UI = {
   hero: {
     title: 'Technology',
     emphasis: 'built for you',
-    description: 'We build software and provide IT consulting and technical support for businesses and individuals across Brazil.',
+    description: 'Software development, IT consulting and technical support. We work remotely with clients worldwide in Portuguese and English.',
     ctaPrimary: 'Get in touch',
     ctaSecondary: 'View services',
   },
@@ -40,26 +40,36 @@ export const en: UI = {
     items: [
       {
         question: 'When is custom software worth it?',
-        answer: 'If you enter every order twice, connecting your store to your inventory system may be enough. Custom software is worth considering when existing tools leave out an essential part of your work.',
+        paragraphs: [
+          'One sign is that your team spends hours every week on a task that existing tools only partly address.',
+          'Imagine a print shop that already uses an order management system. If staff enter each sale again in their accounting software, connecting the two systems may be enough. To work out how many business cards fit on a sheet and how much paper will be left over, the shop could commission a custom calculator and keep its existing software.',
+          'If the shop prepares 100 quotes a month and saves 12 minutes on each one, that frees up 20 hours a month. For your own business, estimate how much time you’d save and how many errors you’d prevent in a year. Compare those savings with the cost of building and maintaining the tool over the same period.',
+        ],
       },
       {
         question: 'Do you work with individuals?',
-        answer: 'Yes. We help people at home as well as teams at work. You can ask us to troubleshoot a technical issue or show you how to use a program.',
+        paragraphs: [
+          'Yes. We help people at home as well as teams at work. You can ask us to troubleshoot a technical issue or show you how to use a program.',
+        ],
       },
       {
-        question: 'Do I need to be in Ijuí to work with you?',
-        answer: 'No. We’re based in Ijuí, Rio Grande do Sul, and work remotely with clients anywhere in Brazil.',
+        question: 'Do you work with clients outside Brazil?',
+        paragraphs: [
+          'Yes. We’re based in Ijuí, southern Brazil, and work remotely with individuals and businesses anywhere in the world. You can speak with us in Portuguese or English throughout the project.',
+        ],
       },
       {
         question: 'What should I include in my first email?',
-        answer: 'Tell us what you want to do, which tools you use and where you’re stuck. If you see an error message, include its text and leave out any passwords or personal details.',
+        paragraphs: [
+          'Tell us what you want to do, which tools you use and where you’re stuck. If you see an error message, include its text and leave out any passwords or personal details.',
+        ],
       },
     ],
   },
   contact: {
     heading: 'Let’s',
     emphasis: 'talk.',
-    description: 'Based in Ijuí, RS, we serve clients remotely throughout Brazil.',
+    description: 'Remote service worldwide in Portuguese and English.',
     email: 'contact@knebel.inf.br',
   },
 };

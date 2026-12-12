@@ -11,7 +11,7 @@ const { t } = Astro.props;
 <section class="faq" id="duvidas" aria-labelledby="faq-title">
   <h2 id="faq-title">{t.heading} <em>{t.emphasis}</em></h2>
   <div>
-    {t.items.map(({ question, answer }, index) => (
+    {t.items.map(({ question, paragraphs }, index) => (
       <details open={index === 0}>
         <summary>
           {question}
@@ -20,7 +20,7 @@ const { t } = Astro.props;
             <path class="vertical" d="M11 2v18" />
           </svg>
         </summary>
-        <p>{answer}</p>
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
       </details>
     ))}
   </div>
@@ -85,9 +85,16 @@ const { t } = Astro.props;
 
   .faq p {
     max-width: 60ch;
-    padding-bottom: 1.5rem;
     line-height: 1.6;
     text-wrap: pretty;
+  }
+
+  .faq p + p {
+    margin-top: 0.875rem;
+  }
+
+  .faq p:last-child {
+    padding-bottom: 1.5rem;
   }
 
   @media (max-width: 48rem) {

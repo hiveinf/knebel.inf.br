@@ -22,7 +22,7 @@ export interface UI {
   faq: {
     heading: string;
     emphasis: string;
-    items: Array<{ question: string; answer: string }>;
+    items: Array<{ question: string; paragraphs: string[] }>;
   };
   contact: {
     heading: string;
