@@ -19,6 +19,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@types/fontkit": "^2.0.9",
+    "fontkit": "^2.0.4",
     "sharp": "^0.34.5"
   }
 }

@@ -165,6 +165,15 @@ export const pt: UI = {
     revoke: 'Revogar consentimento',
     keep: 'Manter ativo',
   },
+  share: {
+    home: 'Knebel & Knebel ao lado de um radiotelescópio nas montanhas.',
+    calculator: { heading: 'Calculadora', emphasis: 'de automação' },
+    art: {
+      software: 'Gravura de um computador antigo.',
+      consulting: 'Gravura de uma bússola.',
+      support: 'Gravura de um fone de ouvido com microfone.',
+    },
+  },
   copy: {
     email: { label: 'Copiar e-mail', success: 'E-mail copiado.' },
     questions: { label: 'Copiar perguntas', success: 'Perguntas copiadas.' },
