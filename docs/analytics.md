@@ -62,6 +62,7 @@ Ela não apaga o histórico já processado pelo Google.
 | `calculator_use` | Primeiro cálculo válido por página depois do aceite. O exemplo inicial, a restauração e as alterações de campo ficam de fora. | Nenhum. Os valores e resultados ficam no navegador. |
 | `contact_cta_click` | Clique na chamada que leva à seção de contato | `link_position` com `navigation`, `hero` ou `calculator` |
 | `email_click` | Clique em um dos links de e-mail da seção de contato | `link_position` com `general` ou `partner` |
+| `email_copy` | Cópia do endereço geral confirmada pelo navegador. Não inclui falhas, seleção manual nem cópia do roteiro. | `link_position` com `general` |
 
 Todos levam o idioma da página (`pt-BR` ou `en`) e o grupo de conteúdo de origem
 (`home`, `software`, `consulting`, `support` ou `calculator`). Os eventos próprios usam identificadores

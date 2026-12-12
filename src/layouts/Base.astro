@@ -53,7 +53,7 @@ const { title, description, canonicalURL, urls, structuredData, subject } = page
     <Nav t={t.nav} lang={lang} page={page} />
     <main id="conteudo">
       <slot />
-      <Contact t={t.contact} subject={subject} />
+      <Contact t={t.contact} copy={t.copy} subject={subject} />
     </main>
     {analytics && <Analytics measurementId={id} lang={lang} page={page} />}
     <Footer settingsLabel={analytics ? t.analytics.settings : undefined} />

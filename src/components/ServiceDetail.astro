@@ -1,4 +1,5 @@
 ---
+import CopyButton from './CopyButton.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import ContactLink from './ContactLink.astro';
 import { translations, type Lang } from '../i18n';
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { lang, id } = Astro.props;
-const { services: t, calculator } = translations[lang];
+const { services: t, calculator, copy } = translations[lang];
 const service = t.items[id];
 const { detail } = service;
 ---
@@ -34,9 +35,10 @@ const { detail } = service;
     </section>
     <section>
       <h2>{t.firstEmail}</h2>
-      <ul>
+      <ul id="copy-questions">
         {detail.firstEmail.map(prompt => <li>{prompt}</li>)}
       </ul>
+      <CopyButton target="questions" t={copy} />
     </section>
   </div>
 
