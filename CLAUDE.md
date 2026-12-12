@@ -16,7 +16,7 @@ Commits sem prefixo Jira.
 
 A paleta, as fontes e a largura do conteúdo ficam em `src/styles/global.css`. Cada seção mantém os estilos específicos no próprio componente Astro.
 
-- Use `--paper` para o fundo claro, `--ink` para o texto e o fundo da área de contato, `--blue` para ações e `--sun` para pequenos detalhes. A divisória da navegação usa `--rule`.
+- Use `--paper` para o fundo claro, `--ink` para o texto e o fundo da área de contato e `--blue` para ações. As divisórias da navegação e das perguntas frequentes usam `--rule`.
 - DM Sans é a fonte principal. Newsreader em itálico destaca partes dos títulos. O build inclui as duas fontes localmente via Fontsource.
 - Alinhe a navegação, o texto da abertura e as demais seções com `--content`. Mantenha a paisagem de `public/observatorio.webp` de ponta a ponta e o texto fora da ilustração no celular.
 - Em telas estreitas, a navegação mantém a marca e a troca de idioma. Os links para serviços e contato continuam disponíveis na abertura. As gravuras ficam à esquerda das descrições dos serviços.

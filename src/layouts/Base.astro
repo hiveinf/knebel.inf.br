@@ -1,11 +1,12 @@
 ---
+import Favicons from '../components/Favicons.astro';
 import '../styles/global.css';
 import type { Lang } from '../i18n/index';
 
 interface Props {
   lang: Lang;
   title?: string;
-  description?: string;
+  description: string;
 }
 
 const DEFAULT_TITLES: Record<Lang, string> = {
@@ -13,14 +14,8 @@ const DEFAULT_TITLES: Record<Lang, string> = {
   en: 'Knebel & Knebel | IT Consulting and Software Development',
 };
 
-const DEFAULT_DESCRIPTIONS: Record<Lang, string> = {
-  pt: 'Knebel & Knebel: desenvolvimento de software, consultoria em TI e suporte técnico. Empresa de Ijuí/RS com atendimento remoto em todo o Brasil.',
-  en: 'Knebel & Knebel: software development, IT consulting and technical support. Based in Ijuí, Brazil, serving clients remotely nationwide.',
-};
-
-const { lang, title: titleProp, description: descProp } = Astro.props;
+const { lang, title: titleProp, description } = Astro.props;
 const title = titleProp ?? DEFAULT_TITLES[lang];
-const description = descProp ?? DEFAULT_DESCRIPTIONS[lang];
 
 const site = 'https://knebel.inf.br';
 const htmlLang = lang === 'pt' ? 'pt-BR' : 'en';
@@ -46,7 +41,7 @@ const structuredData = {
     postalCode: '98700-000',
     addressCountry: 'BR',
   },
-  areaServed: { '@type': 'Country', name: 'Brazil' },
+  areaServed: 'Worldwide',
   knowsLanguage: ['pt-BR', 'en'],
 };
 ---
@@ -75,7 +70,7 @@ const structuredData = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Favicons />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>

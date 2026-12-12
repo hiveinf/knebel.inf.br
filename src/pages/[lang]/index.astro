@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Hero from '../../components/Hero.astro';
 import Services from '../../components/Services.astro';
+import Faq from '../../components/Faq.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
 
@@ -15,12 +16,13 @@ const { lang } = Astro.params;
 const t = translations[lang];
 ---
 
-<Base lang={lang}>
+<Base lang={lang} description={t.hero.description}>
   <a class="skip-link" href="#conteudo">{t.a11y.skipToContent}</a>
   <Nav t={t.nav} lang={lang} />
   <main id="conteudo">
     <Hero t={t.hero} />
     <Services t={t.services} />
+    <Faq t={t.faq} />
     <Contact t={t.contact} />
   </main>
   <Footer />
