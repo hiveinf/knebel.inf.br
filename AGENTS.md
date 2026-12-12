@@ -17,7 +17,8 @@ Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no Gi
 - Use Node.js 24, como no GitHub Actions, e instale as dependências com `npm ci`.
 - `npm run dev` - servidor local em http://localhost:4321
 - `npm run build` - gera dist/ (verificação obrigatória antes de commitar)
-- `npm test` - build e testes do HTML estático no Chromium. Instale o navegador uma vez com `npx playwright install chromium --only-shell`.
+- `npm run check` - verifica os tipos e os componentes do Astro.
+- `npm test` - build e testes do HTML estático no Chromium, incluindo acessibilidade com axe. Instale o navegador uma vez com `npx playwright install chromium --only-shell`.
 - `npm run preview` - preview do build estático
 - `npm run --silent campanha -- --help` - opções para montar um link de divulgação com valores reconhecidos pelo Analytics
 - `npm run verificar:publicacao` - compara a publicação com o build local. Use a mesma revisão e configuração de Analytics do deploy. O comando faz leituras no domínio público.
