@@ -18,20 +18,20 @@ export const en: UI = {
   },
   services: {
     heading: 'Services',
-    items: [
-      {
-        title: 'Software development',
+    items: {
+      software: {
+        title: 'Custom software',
         description: 'We build websites, apps and systems that fit the way your business works.',
       },
-      {
+      consulting: {
         title: 'IT consulting',
-        description: 'We assess your infrastructure and help you choose the right tools for your team.',
+        description: 'We review your setup and help you choose the right tools.',
       },
-      {
+      support: {
         title: 'Support and training',
-        description: 'We troubleshoot technical issues and teach you how to use your software and equipment.',
+        description: 'We fix technical issues and show your team how to use the software.',
       },
-    ],
+    },
   },
   contact: {
     heading: 'Let’s',

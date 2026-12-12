@@ -18,20 +18,20 @@ export const pt: UI = {
   },
   services: {
     heading: 'Serviços',
-    items: [
-      {
-        title: 'Desenvolvimento de software',
-        description: 'Criamos sites, aplicativos e sistemas que se adaptam à rotina do seu negócio.',
+    items: {
+      software: {
+        title: 'Software sob medida',
+        description: 'Criamos sites, aplicativos e sistemas para a rotina do seu negócio.',
       },
-      {
+      consulting: {
         title: 'Consultoria em TI',
-        description: 'Avaliamos sua infraestrutura e ajudamos a escolher as ferramentas certas para sua equipe.',
+        description: 'Avaliamos sua estrutura e ajudamos a escolher as ferramentas certas.',
       },
-      {
+      support: {
         title: 'Suporte e treinamento',
-        description: 'Resolvemos problemas técnicos e ensinamos você a usar seus programas e equipamentos.',
+        description: 'Resolvemos problemas técnicos e ensinamos sua equipe a usar os programas.',
       },
-    ],
+    },
   },
   contact: {
     heading: 'Vamos',

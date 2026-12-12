@@ -16,7 +16,7 @@ export interface UI {
   };
   services: {
     heading: string;
-    items: Array<{ title: string; description: string }>;
+    items: Record<'software' | 'consulting' | 'support', { title: string; description: string }>;
   };
   contact: {
     heading: string;
