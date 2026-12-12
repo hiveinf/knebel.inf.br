@@ -12,7 +12,8 @@
     "astro": "astro",
     "test": "node tests/build.mjs && playwright test",
     "campanha": "node scripts/campanha.mjs",
-    "verificar:publicacao": "node scripts/verificar-publicacao.mjs"
+    "verificar:publicacao": "node scripts/verificar-publicacao.mjs",
+    "check": "astro check"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -20,11 +21,14 @@
     "astro": "^6.4.2"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
     "@types/fontkit": "^2.0.9",
+    "axe-core": "^4.14.1",
     "fontkit": "^2.0.4",
     "parse5": "^7.3.0",
     "robots-parser": "^3.1.2",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3"
   }
 }
