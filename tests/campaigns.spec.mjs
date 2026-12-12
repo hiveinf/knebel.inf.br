@@ -16,6 +16,7 @@ test.describe('campanhas externas', () => {
       ['pt', 'calculator', 'linkedin', 'social', 'automacao', 'calculadora-de-automacao'],
       ['en', 'consulting', 'partners', 'referral', 'consulting', 'it-consulting'],
       ['pt', 'support', 'newsletter', 'email', 'suporte', 'suporte-tecnico-remoto'],
+      ['en', 'calculator', 'print', 'qr', 'automation', 'automation-time-savings-calculator'],
     ]) {
       const result = generate(lang, id, source, medium);
       expect(result.status, result.stderr).toBe(0);
@@ -24,7 +25,7 @@ test.describe('campanhas externas', () => {
       expect(url).toBe(canonical + '?utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=' + name);
       await page.goto(url);
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', canonical);
-      if (id === 'calculator') {
+      if (source === 'linkedin') {
         expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
         await page.getByRole('button', { name: 'Aceitar' }).click();
       }
