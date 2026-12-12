@@ -3,7 +3,7 @@
 ## Projeto
 
 Site institucional estático da Knebel & Knebel LTDA (CNPJ 43.442.156/0001-35).
-Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no GitHub Pages (knebel.inf.br).
+Astro v7, output estático, redirecionamento por idioma na raiz, hospedado no GitHub Pages (knebel.inf.br).
 
 ## Convenções
 
@@ -24,6 +24,11 @@ Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no Gi
 - `npm run divulgacao` - gera o kit completo fora de `dist/`. Com `-- --publicados`, inclui apenas destinos confirmados no domínio público.
 - `npm run verificar:https` - confere o domínio público com e sem `www`, em HTTP e HTTPS, sem depender do build.
 - `npm run verificar:publicacao` - compara a publicação com o build local. Use a mesma revisão e configuração de Analytics do deploy. O comando faz leituras no domínio público.
+
+O `override` de `css-what` fica restrito ao SVGO por causa dos
+[avisos corrigidos na versão 8.1.0](https://github.com/fb55/css-what/releases/tag/v8.1.0).
+Ao atualizar o SVGO, testar a remoção desse ajuste e conferir `npm audit`,
+o build e as imagens geradas.
 
 ## Guia visual
 

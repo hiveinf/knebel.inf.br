@@ -62,13 +62,13 @@ test('informa o tempo adicional, a ausência de diferença e valores abaixo de u
   await before.fill('1.5');
   await after.fill('4');
   await calculate.click();
-  await expect(result).toContainText(/Extra time.+0\.5 h.+6 h/s);
+  await expect(result).toHaveText('Extra time your team would need 0.5 h per month 6 h per year', { useInnerText: true });
   await after.fill('1,50');
   await calculate.click();
-  await expect(result).toContainText(/stays the same.+0 h.+0 h/s);
+  await expect(result).toHaveText('The time needed stays the same 0 h per month 0 h per year', { useInnerText: true });
   await after.fill('1.49');
   await calculate.click();
-  await expect(result).toContainText(/could save.+< 0\.01 h.+0\.02 h/s);
+  await expect(result).toHaveText('Time your team could save < 0.01 h per month 0.02 h per year', { useInnerText: true });
 });
 
 test('rejeita números ambíguos ou incompletos e põe o foco no primeiro erro', async ({ page }) => {
