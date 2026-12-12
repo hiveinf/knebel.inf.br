@@ -3,13 +3,14 @@
 ## Projeto
 
 Site institucional estático da Knebel & Knebel LTDA (CNPJ 43.442.156/0001-35).
-Astro v6, output estático, zero JS no cliente, hospedado no GitHub Pages (knebel.inf.br).
+Astro v6, output estático, redirecionamento por idioma na raiz, hospedado no GitHub Pages (knebel.inf.br).
 Commits sem prefixo Jira.
 
 ## Comandos
 
 - `npm run dev` - servidor local em http://localhost:4321
 - `npm run build` - gera dist/ (verificação obrigatória antes de commitar)
+- `npm test` - build e testes do HTML estático no Chromium. Instale o navegador uma vez com `npx playwright install chromium --only-shell`.
 - `npm run preview` - preview do build estático
 
 ## Guia visual
@@ -25,5 +26,5 @@ A paleta, as fontes e a largura do conteúdo ficam em `src/styles/global.css`. C
 ## Deploy
 
 Push para `main` dispara GitHub Actions (`.github/workflows/deploy.yml`).
-`peaceiris/actions-gh-pages@v4` publica `dist/` no branch `gh-pages`.
-GitHub Pages configurado para servir `gh-pages` com domínio customizado `knebel.inf.br`.
+O workflow publica `dist/` pelas actions oficiais do GitHub Pages no domínio `knebel.inf.br`.
+O plano de SEO, campanhas e mensuração está em [docs/aquisicao.md](docs/aquisicao.md).
