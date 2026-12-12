@@ -75,11 +75,10 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    antes de alterar registros. Exportar, se disponíveis, os 28 dias anteriores de
    consultas, páginas, países e dispositivos. Registrar a data de cada publicação.
 2. **A equipe de infraestrutura** deve conferir a entrada em HTTP. Em 12/12, `http://knebel.inf.br/pt/` respondeu 200.
-   Configurar um redirecionamento permanente para HTTPS preservando caminho e consulta.
-   Conferir [Enforce HTTPS no Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
-   e, se o proxy encerrar a conexão, a [regra no Cloudflare](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/).
-   Limitar a mudança aos hosts do site se houver outros serviços na zona. Testar
-   HTTP e HTTPS, com e sem `www`, até chegar a uma única URL HTTPS sem loop.
+   Rodar `npm run verificar:https` para isolar a conferência do domínio. A
+   [regra de redirecionamento e o plano de reversão](https.md) cobrem os dois
+   nomes do site e preservam o caminho e a consulta. O deploy do site por si só
+   não instala a regra.
 3. **A equipe de engenharia** deve rodar `npm ci`, `npx playwright install chromium --only-shell` e
    `npm test` com Node 24. A partir do PR #16, incluir `npm run check`. Verificar no domínio publicado a resposta 200 das páginas,
    o 404 de uma URL inexistente, as âncoras, a navegação por teclado e cada destino
