@@ -1,0 +1,184 @@
+---
+import ContactLink from '../../components/ContactLink.astro';
+import { languages, translations } from '../../i18n';
+import { pagePath, services, slugs } from '../../i18n/routes';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return languages.flatMap(lang => services.map(id => ({
+    params: { lang, service: slugs[id][lang] },
+    props: { id },
+  })));
+}
+
+const { lang } = Astro.params;
+const { id } = Astro.props;
+const t = translations[lang].services;
+const service = t.items[id];
+const { detail } = service;
+---
+
+<Base lang={lang} page={id}>
+  <article>
+    <nav aria-label={t.breadcrumb}>
+      <a href={pagePath('home', lang)}>{t.home}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{service.title}</span>
+    </nav>
+
+    <header>
+      <h1>{detail.heading} <em>{detail.emphasis}</em></h1>
+      <img src={`/servicos/${id}.webp`} width="350" height="350" alt="" />
+      <p>{detail.intro}</p>
+      <ContactLink label={detail.action} />
+    </header>
+
+    <div class="guide">
+      <section>
+        <h2>{detail.exampleTitle}</h2>
+        {detail.example.map(text => <p>{text}</p>)}
+      </section>
+      <section>
+        <h2>{t.firstEmail}</h2>
+        <ul>
+          {detail.firstEmail.map(prompt => <li>{prompt}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section class="related">
+      <h2>{t.related}</h2>
+      {services.filter(other => other !== id).map(other => (
+        <a href={pagePath(other, lang)}>{t.items[other].title} <span aria-hidden="true">→</span></a>
+      ))}
+    </section>
+  </article>
+</Base>
+
+<style>
+  article {
+    width: var(--content);
+    margin: auto;
+    border-top: 1px solid var(--rule);
+  }
+
+  nav, .related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  nav {
+    padding-top: 1.5rem;
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  a, em, li::marker {
+    color: var(--blue);
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: center;
+    justify-items: start;
+    gap: 1.5rem 4vw;
+    padding-block: clamp(2rem, 5vw, 5rem);
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 6.9vw, 6.75rem);
+  }
+
+  em {
+    display: block;
+    padding-top: 0.12em;
+  }
+
+  img {
+    grid-area: 1 / 2 / 4;
+    justify-self: center;
+    width: min(100%, 20rem);
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+
+  p, li {
+    max-width: 60ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  header p {
+    max-width: 48ch;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  }
+
+  .guide {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem 7vw;
+    border-block: 1px solid var(--rule);
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 2.65vw, 2.75rem);
+    line-height: 1.1;
+    text-wrap: balance;
+    letter-spacing: -0.045em;
+  }
+
+  .guide h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  p + p, li + li {
+    margin-top: 1rem;
+  }
+
+  ul {
+    padding-left: 1.2em;
+  }
+
+  .related {
+    padding-block: 2rem;
+    gap: 0.75rem 2rem;
+    font-weight: 550;
+  }
+
+  .related h2 {
+    font-size: 1.25rem;
+  }
+
+  @media (max-width: 48rem) {
+    header {
+      grid-template-columns: 1fr 26%;
+      font-size: 0.9375rem;
+    }
+
+    h1 {
+      font-size: min(8.9vw, 4rem);
+    }
+
+    img {
+      grid-row: 1;
+    }
+
+    header p, header :global(a) {
+      grid-column: 1 / -1;
+    }
+
+    .guide {
+      grid-template-columns: 1fr;
+    }
+
+    .related {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+  }
+</style>
