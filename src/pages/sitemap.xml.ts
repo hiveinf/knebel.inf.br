@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
 import { languages } from '../i18n';
-import { alternates, locales, slugs, type Page } from '../i18n/routes';
+import { alternates, locales, pages } from '../i18n/routes';
 
 export const GET: APIRoute = ({ site }) => {
-  const pages = Object.keys(slugs) as Page[];
   const entries = pages.flatMap(page => {
     const urls = alternates(page, site!);
     const links = Object.entries(urls).map(([lang, href]) =>

@@ -1,4 +1,5 @@
 ---
+import ContactLink from './ContactLink.astro';
 import type { UI } from '../i18n/types';
 
 interface Props {
@@ -13,12 +14,7 @@ const { t } = Astro.props;
     <h1>{t.title} <em>{t.emphasis}</em></h1>
     <p>{t.description}</p>
     <div class="actions">
-      <a href="#contato" class="primary">
-        {t.ctaPrimary}
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M5 19 19 5M5 5h14v14" />
-        </svg>
-      </a>
+      <ContactLink label={t.ctaPrimary} />
       <a href="#servicos">
         {t.ctaSecondary}
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -96,20 +92,6 @@ const { t } = Astro.props;
     text-decoration: underline;
   }
 
-  .actions .primary {
-    padding: 1rem 1.6rem;
-    border-radius: 2rem;
-    gap: 1.2rem;
-    background: var(--blue);
-    color: white;
-    outline-color: var(--blue);
-  }
-
-  .actions .primary:hover {
-    background: var(--ink);
-    text-decoration: none;
-  }
-
   @media (max-width: 48rem) {
     .hero {
       padding-block: 2.5rem 0;
@@ -128,11 +110,6 @@ const { t } = Astro.props;
       margin-top: 1.5rem;
       gap: 0.5rem 4vw;
       font-size: clamp(0.8125rem, 4vw, 0.9375rem);
-    }
-
-    .actions .primary {
-      padding: 0.85rem 4vw;
-      gap: 0.6rem;
     }
 
     .hero img {
