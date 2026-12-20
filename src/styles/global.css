@@ -17,6 +17,7 @@
 
 html {
   font-family: 'DM Sans Variable', system-ui, sans-serif;
+  overflow-wrap: anywhere;
   background: var(--paper);
   color: var(--ink);
 }
@@ -44,7 +45,7 @@ h1, h2 {
 }
 
 h2 {
-  font-size: clamp(2.75rem, 5vw, 5rem);
+  font-size: clamp(min(2.75rem, 19vw), 5vw, 5rem);
 }
 
 h1 em, h2 em {
