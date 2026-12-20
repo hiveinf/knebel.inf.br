@@ -86,6 +86,14 @@ if (location.origin === canonical.origin) {
     if (event.persisted) applyChoice(readChoice());
   });
 
+  const calculator = document.querySelector<HTMLFormElement>('#calculator');
+  let recordedCalculation = false;
+  calculator?.addEventListener('submit', () => {
+    if (!recordedCalculation && calculator.checkValidity()) {
+      recordedCalculation = analytics.track('calculator_use');
+    }
+  });
+
   // The CDN may rewrite mailto links. Never send their URLs or visible labels.
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;

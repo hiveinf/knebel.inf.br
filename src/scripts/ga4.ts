@@ -30,13 +30,14 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
   }
 
   function track(name: string, params: Record<string, string> = {}) {
-    if (!enabled) return;
+    if (!enabled) return false;
     gtag('event', name, {
       send_to: measurementId,
       site_language: document.documentElement.lang,
       content_group: page,
       ...params,
     });
+    return true;
   }
 
   function enable() {
