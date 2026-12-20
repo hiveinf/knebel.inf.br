@@ -23,6 +23,7 @@ Astro v7, output estático, redirecionamento por idioma na raiz, hospedado no Gi
 - `npm run --silent campanha -- --help` - opções para montar um link de divulgação com valores reconhecidos pelo Analytics
 - `npm run divulgacao` - gera o kit completo fora de `dist/`. Com `-- --publicados`, inclui apenas destinos confirmados no domínio público.
 - `npm run verificar:https` - confere o domínio público com e sem `www`, em HTTP e HTTPS, sem depender do build.
+- `npm run verificar:cabecalhos` - confere cabeçalhos de segurança, cache longo em `/_astro/` e ausência de beacons não documentados no HTML.
 - `npm run verificar:publicacao` - compara a publicação com o build local. Use a mesma revisão e configuração de Analytics do deploy. O comando faz leituras no domínio público.
 
 O `override` de `css-what` fica restrito ao SVGO por causa dos

@@ -14,6 +14,7 @@
     "campanha": "node scripts/campanha.mjs",
     "divulgacao": "npm run build && node scripts/divulgacao.mjs",
     "verificar:https": "node scripts/verificar-https.mjs",
+    "verificar:cabecalhos": "node scripts/verificar-cabecalhos.mjs",
     "verificar:publicacao": "node scripts/verificar-publicacao.mjs",
     "check": "astro check"
   },

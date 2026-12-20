@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, origin } from './site.mjs';
 import { checkPublication } from '../scripts/verificar-publicacao.mjs';
 import { checkHttps } from '../scripts/verificar-https.mjs';
+import { checkHeaders } from '../scripts/verificar-cabecalhos.mjs';
 
 function published(directory) {
   return async (url, options) => {
@@ -187,4 +188,65 @@ test('detecta a falta do módulo de consentimento e recursos alterados sem pedir
   expect(failures).toMatch(/en\/ .*scripts/);
   expect(calls.filter(path => path.endsWith('.js'))).toHaveLength(1);
   expect(calls).not.toContain('/_astro/outro.js');
+});
+
+test('as regras propostas de cabeçalhos e cache restringem o escopo ao domínio principal', () => {
+  const headersRule = JSON.parse(readFileSync('infra/cloudflare/headers.json', 'utf8'));
+  const cacheRule = JSON.parse(readFileSync('infra/cloudflare/cache.json', 'utf8'));
+  const { hostname } = new URL(origin);
+  expect(headersRule.expression).toBe(`(http.host eq "${hostname}")`);
+  expect(headersRule.action).toBe('rewrite');
+  const set = headersRule.action_parameters.headers;
+  expect(set['Strict-Transport-Security'].value).toBe('max-age=31536000');
+  expect(set['X-Content-Type-Options'].value).toBe('nosniff');
+  expect(set['Referrer-Policy'].value).toBe('strict-origin-when-cross-origin');
+  expect(set['X-Frame-Options'].value).toBe('DENY');
+  expect(set['Content-Security-Policy'].value).toContain("default-src 'self'");
+  expect(set['Content-Security-Policy'].value).toContain("frame-ancestors 'none'");
+  expect(set['Content-Security-Policy'].value).toContain('https://www.googletagmanager.com');
+  expect(set['Content-Security-Policy'].value).not.toContain('cloudflareinsights');
+
+  expect(cacheRule.expression).toBe(`(http.host eq "${hostname}" and starts_with(http.request.uri.path, "/_astro/"))`);
+  expect(cacheRule.action).toBe('set_cache_settings');
+  expect(cacheRule.action_parameters.edge_ttl).toEqual({ mode: 'override_origin', default: 31536000 });
+  expect(cacheRule.action_parameters.browser_ttl).toEqual({ mode: 'override_origin', default: 31536000 });
+});
+
+test('confere cabeçalhos de segurança, cache longo em /_astro/ e detecta beacons fora do consentimento', async () => {
+  const rule = JSON.parse(readFileSync('infra/cloudflare/headers.json', 'utf8'));
+  const goodHeaders = Object.fromEntries(
+    Object.entries(rule.action_parameters.headers).map(([k, v]) => [k, v.value])
+  );
+  const pageHtml = '<html><head><link rel="stylesheet" href="/_astro/Base.hash.css"></head></html>';
+  const ok = await checkHeaders({
+    request: async input => {
+      const { pathname } = new URL(input);
+      if (pathname === '/_astro/Base.hash.css') {
+        return new Response('body{}', { headers: { 'content-type': 'text/css', 'cache-control': 'public, max-age=31536000, immutable' } });
+      }
+      return new Response(pageHtml, { headers: goodHeaders });
+    },
+  });
+  expect(ok.checked).toBe(3);
+  expect(ok.errors).toEqual([]);
+
+  const bad = await checkHeaders({
+    request: async input => {
+      const { pathname } = new URL(input);
+      if (pathname === '/_astro/Base.hash.css') {
+        return new Response('body{}', { headers: { 'cache-control': 'max-age=14400' } });
+      }
+      if (pathname === '/pt/') return new Response(pageHtml);
+      return new Response(pageHtml + '<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>', { headers: goodHeaders });
+    },
+  });
+  const failures = bad.errors.join('\n');
+  expect(failures).toMatch(/\/pt\/ .*Strict-Transport-Security/);
+  expect(failures).toMatch(/\/en\/ .*Cloudflare Web Analytics/);
+  expect(failures).toMatch(/\/_astro\/.*Cache-Control curto/);
+
+  const noAsset = await checkHeaders({
+    request: async () => new Response('<html></html>', { headers: goodHeaders }),
+  });
+  expect(noAsset.errors.join('\n')).toMatch(/nenhum arquivo \/_astro\//);
 });
