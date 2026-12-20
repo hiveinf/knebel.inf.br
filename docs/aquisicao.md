@@ -116,6 +116,7 @@ depender da publicação anterior.
 | --- | --- |
 | HTTP 404 em uma rota prevista ou cartão social | Conferir a revisão publicada pelo Pages, o caminho, as letras maiúsculas e o cache do proxy. |
 | Título, idioma, canonical ou cartão divergente | Comparar o HTML entregue com o arquivo de `dist/`. Conferir cache e transformações do proxy. |
+| Marca, ícones ou JSON-LD divergentes | Conferir o nome e o publicador na raiz, os identificadores de site e empresa nas traduções e o acesso de Googlebot-Image a `/marca/`. |
 | Analytics divergente | Conferir o ID público do build e se há outra tag injetada por fora do site. Em caso de ativação imprevista, retirar a variável, republicar e conferir de novo. |
 | Sitemap ou indexação | Conferir o XML, o cabeçalho `X-Robots-Tag` e as regras de Googlebot e Bingbot. O [Cloudflare pode acrescentar regras](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) para outros robôs. Preservar as preferências da empresa. |
 | URL inexistente responde 200 | Verificar se o proxy ou a hospedagem está substituindo o 404 por uma página inicial. A resposta deve manter o status 404 e mostrar as opções de navegação. |
@@ -124,6 +125,17 @@ depender da publicação anterior.
 Depois, testar em navegador a escolha de idioma, os destinos de e-mail após o
 processamento pelo proxy e, se ativado, o consentimento. A conferência por HTTP
 não mede a indexação pelo Google nem a entrega de uma mensagem.
+
+### Identidade na busca
+
+A raiz declara o [nome do site](https://developers.google.com/search/docs/appearance/site-names).
+As páginas apontam para o mesmo site e a mesma empresa. O build gera um
+[favicon](https://developers.google.com/search/docs/appearance/favicon-in-search) de
+96 px, um ícone de 180 px para a tela inicial e um
+[logotipo da organização](https://developers.google.com/search/docs/appearance/structured-data/organization)
+de 512 px a partir de `public/favicon.svg`. Ao atualizar a marca, manter as URLs
+estáveis, conferir as versões quadradas em `dist/marca/` e revisar o ICO de
+compatibilidade. A exibição no resultado depende do buscador.
 
 ## Primeiras ações de divulgação
 
