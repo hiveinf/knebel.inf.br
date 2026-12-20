@@ -1,0 +1,133 @@
+---
+import { translations, type Lang } from '../i18n';
+import { locales, type Page } from '../i18n/routes';
+
+interface Props {
+  measurementId: string;
+  lang: Lang;
+  page: Page;
+}
+
+const { measurementId, lang, page } = Astro.props;
+const t = translations[lang].analytics;
+---
+
+<aside id="analytics" data-analytics={measurementId} data-page={page} aria-labelledby="analytics-title" hidden>
+  <div class="inner">
+    <div>
+      <h2 id="analytics-title">{t.title}</h2>
+      <p>{t.notice}</p>
+      <details>
+        <summary>{t.more}</summary>
+        <p>{t.data}</p>
+        <p>{t.choice}</p>
+        <a href={`https://policies.google.com/technologies/partner-sites?hl=${locales[lang]}`} rel="noreferrer">
+          {t.google}
+        </a>
+      </details>
+    </div>
+    <div class="actions">
+      <button type="button" data-decline data-revoke={t.revoke}>{t.decline}</button>
+      <button type="button" data-accept data-keep={t.keep}>{t.accept}</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import '../scripts/analytics';
+</script>
+
+<style>
+  aside {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--paper);
+    border-block: 1px solid var(--rule);
+    box-shadow: 0 -0.4rem 1.5rem #0928580d;
+    max-height: 80dvh;
+    overflow: auto;
+    line-height: 1.45;
+    font-size: 0.9375rem;
+  }
+
+  /* Keep keyboard focus on the page visible above the consent controls. */
+  :global(body:has(:focus-visible)) aside:not(:focus-within) {
+    position: static;
+  }
+
+  .inner {
+    display: flex;
+    width: var(--content);
+    margin: auto;
+    padding-block: 1.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+  }
+
+  .inner > div:first-child {
+    max-width: 78ch;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.4rem;
+  }
+
+  summary, details p {
+    margin-block: 0.5rem;
+  }
+
+  summary, a {
+    color: var(--blue);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    flex: none;
+    min-width: 15rem;
+    max-width: 24rem;
+  }
+
+  summary, button {
+    cursor: pointer;
+  }
+
+  button {
+    min-height: 2.75rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--blue);
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    padding: 0.6rem 1rem;
+    background: transparent;
+    outline-color: var(--blue);
+  }
+
+  button:hover {
+    background: var(--blue);
+    color: white;
+  }
+
+  @media (max-width: 50rem) {
+    .inner {
+      display: block;
+      padding-block: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .actions {
+      margin-top: 0.75rem;
+      min-width: 0;
+    }
+
+    button {
+      padding-inline: 0.5rem;
+    }
+  }
+</style>

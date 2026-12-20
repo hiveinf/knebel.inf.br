@@ -14,7 +14,7 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
   <div class="contact-inner">
     <div>
       <h2>{t.heading} <em>{t.emphasis}</em></h2>
-      <a class="general" href={mailto}>
+      <a class="general" href={mailto} data-email="general">
         {t.email}
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M5 19 19 5M5 5h14v14" />
@@ -25,12 +25,12 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
     <div class="partners">
       <div>
         <h3>Francisco</h3>
-        <a href="mailto:francisco@knebel.inf.br">francisco@knebel.inf.br</a>
+        <a data-email="partner" href="mailto:francisco@knebel.inf.br">francisco@knebel.inf.br</a>
         <a href="https://franciscoknebel.com" target="_blank" rel="noopener noreferrer">franciscoknebel.com <span aria-hidden="true">↗</span></a>
       </div>
       <div>
         <h3>Norberto</h3>
-        <a href="mailto:norberto@knebel.inf.br">norberto@knebel.inf.br</a>
+        <a data-email="partner" href="mailto:norberto@knebel.inf.br">norberto@knebel.inf.br</a>
         <a href="https://norberto.knebel.inf.br" target="_blank" rel="noopener noreferrer">norberto.knebel.inf.br <span aria-hidden="true">↗</span></a>
       </div>
     </div>

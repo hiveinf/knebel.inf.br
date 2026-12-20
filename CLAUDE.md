@@ -27,4 +27,6 @@ A paleta, as fontes e a largura do conteúdo ficam em `src/styles/global.css`. C
 
 Push para `main` dispara GitHub Actions (`.github/workflows/deploy.yml`).
 O workflow publica `dist/` pelas actions oficiais do GitHub Pages no domínio `knebel.inf.br`.
-O plano de SEO, campanhas e mensuração está em [docs/aquisicao.md](docs/aquisicao.md).
+O plano de SEO e captação está em [docs/aquisicao.md](docs/aquisicao.md).
+A integração do [GA4](docs/analytics.md) fica desligada sem `PUBLIC_GA_MEASUREMENT_ID`.
+Preserve a navegação sem JavaScript e o consentimento prévio ao carregar a tag.
