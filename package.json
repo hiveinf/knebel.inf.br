@@ -12,6 +12,7 @@
     "astro": "astro",
     "test": "node tests/build.mjs && playwright test",
     "campanha": "node scripts/campanha.mjs",
+    "verificar:https": "node scripts/verificar-https.mjs",
     "verificar:publicacao": "node scripts/verificar-publicacao.mjs",
     "check": "astro check"
   },
