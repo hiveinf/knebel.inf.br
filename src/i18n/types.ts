@@ -85,6 +85,7 @@ export interface UI {
     revoke: string;
     keep: string;
   };
+  notFound: string;
   share: {
     home: string;
     calculator: { heading: string; emphasis: string };
