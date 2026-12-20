@@ -14,9 +14,10 @@ test.describe('campanhas externas', () => {
     );
     for (const [lang, id, source, medium, name, slug] of [
       ['pt', 'calculator', 'linkedin', 'social', 'automacao', 'calculadora-de-automacao'],
+      ['pt', 'comparator', 'whatsapp', 'social', 'comparador', 'comparador-de-ferramentas'],
       ['en', 'consulting', 'partners', 'referral', 'consulting', 'it-consulting'],
       ['pt', 'support', 'newsletter', 'email', 'suporte', 'suporte-tecnico-remoto'],
-      ['en', 'calculator', 'print', 'qr', 'automation', 'automation-time-savings-calculator'],
+      ['en', 'comparator', 'print', 'qr', 'comparator', 'software-migration-cost-calculator'],
     ]) {
       const result = generate(lang, id, source, medium);
       expect(result.status, result.stderr).toBe(0);

@@ -9,6 +9,7 @@ export const campaigns = {
   consulting: { pt: 'consultoria', en: 'consulting' },
   support: { pt: 'suporte', en: 'support' },
   calculator: { pt: 'automacao', en: 'automation' },
+  comparator: { pt: 'comparador', en: 'comparator' },
 } satisfies Record<Page, Record<Lang, string>>;
 
 // Never pass arbitrary URL values to the tag, even if the other parameters are valid.

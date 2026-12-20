@@ -126,6 +126,14 @@ export function initAnalytics() {
     }
   });
 
+  const comparator = document.querySelector<HTMLFormElement>('#comparator');
+  let recordedComparison = false;
+  comparator?.addEventListener('submit', () => {
+    if (!recordedComparison && comparator.checkValidity()) {
+      recordedComparison = track('comparator_use');
+    }
+  });
+
   document.addEventListener('email-copied', () => {
     track('email_copy', { link_position: 'general' });
   });

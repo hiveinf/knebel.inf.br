@@ -19,4 +19,8 @@ export const copy = {
     pt: 'Imagine uma gráfica que prepara 100 orçamentos por mês. Se o preparo cair de 15 para 3 minutos, incluindo a conferência, a equipe ganha 20 horas no mês. Quanto mudaria na sua rotina? Faça a conta com seus números, sem cadastro.',
     en: 'Imagine a print shop preparing 100 quotes a month. If each quote takes 3 minutes instead of 15, including review, the team saves 20 hours a month. How much time could your team save? Try the calculator with your own numbers. No sign-up required.',
   },
+  comparator: {
+    pt: 'Uma ferramenta nova com mensalidade menor pode sair mais cara no primeiro ano quando entram migração e treinamento. Compare o custo total do 1º ano com seus próprios números antes de decidir.',
+    en: 'A new tool with a lower monthly fee can still cost more in year one once migration and training are included. Compare total first-year costs with your own numbers before deciding.',
+  },
 };

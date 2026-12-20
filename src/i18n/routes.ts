@@ -12,6 +12,7 @@ export const slugs = {
   home: { pt: '', en: '' },
   ...serviceSlugs,
   calculator: { pt: 'calculadora-de-automacao', en: 'automation-time-savings-calculator' },
+  comparator: { pt: 'comparador-de-ferramentas', en: 'software-migration-cost-calculator' },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Page = keyof typeof slugs;

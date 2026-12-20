@@ -48,6 +48,7 @@ com as consultas do Search Console e as conversas recebidas.
 | Evitar trabalho repetido | desenvolvimento de software sob medida <br> `/pt/software-sob-medida/` | custom software development <br> `/en/custom-software/` | Quando integrar ferramentas e quando criar um sistema. Qual tarefa descrever. |
 | Dimensionar uma automação | calculadora de tempo poupado com automação <br> `/pt/calculadora-de-automacao/` | automation time savings calculator <br> `/en/automation-time-savings-calculator/` | Quantas horas podem ser liberadas e como testar a hipótese com pedidos reais. |
 | Escolher ferramentas | consultoria em TI para empresas <br> `/pt/consultoria-em-ti/` | IT consulting for businesses <br> `/en/it-consulting/` | Como comparar alternativas, custos e restrições antes de migrar. |
+| Comparar custo de migração | comparador de custo de migração de software <br> `/pt/comparador-de-ferramentas/` | software migration cost calculator <br> `/en/software-migration-cost-calculator/` | Quanto custa o 1º ano entre adaptar o sistema atual e migrar. |
 | Resolver uma dificuldade | suporte técnico remoto e treinamento <br> `/pt/suporte-tecnico-remoto/` | remote IT support and training <br> `/en/remote-it-support/` | Como distinguir uma falha de uma dúvida de uso e pedir ajuda com segurança. |
 
 Usar a página inicial para apresentar a empresa, a sede em Ijuí e o atendimento
@@ -72,8 +73,8 @@ ou resultados sem evidência. Usar exemplos identificados como hipotéticos.
    de e-mail. O Cloudflare pode reescrever esses links após o build.
 4. **O responsável por SEO** deve conferir [robots.txt](https://knebel.inf.br/robots.txt) e
    [enviar o sitemap](https://support.google.com/webmasters/answer/7451001?hl=pt-BR)
-   em `https://knebel.inf.br/sitemap.xml`. Esperar oito URLs após as páginas de serviço
-   e dez após a calculadora. Usar a [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
+   em `https://knebel.inf.br/sitemap.xml`. Esperar 12 URLs com as capas, os serviços,
+   a calculadora de automação e o comparador de ferramentas. Usar a [inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
    em uma página inicial, um serviço e a calculadora de cada idioma. Verificar o HTML renderizado,
    a canônica selecionada e a possibilidade de indexação. Comparar as
    [versões de idioma](https://developers.google.com/search/docs/specialty/international/localized-versions)
@@ -144,8 +145,8 @@ entre serviços só ao canal, pois público, assunto e destino também variam.
 ### Kit de divulgação em português e inglês
 
 O kit leva o texto e o link de cada ação, o cartão JPEG com a descrição da
-imagem e um QR para impressão em PNG e SVG. Os [dez rascunhos](../scripts/divulgacao/textos.mjs)
-cobrem a apresentação da empresa, os três serviços e a calculadora. As cópias
+imagem e um QR para impressão em PNG e SVG. Os [doze rascunhos](../scripts/divulgacao/textos.mjs)
+cobrem a apresentação da empresa, os três serviços, a calculadora e o comparador. As cópias
 são locais. O comando não envia mensagens nem faz publicações.
 
 | Uso | Comando | Arquivo gerado em `artifacts/divulgacao/` |
@@ -176,7 +177,7 @@ as imagens e os textos locais e funcionam com o GA4 desligado.
 | Pergunta | Fonte e cálculo | Decisão |
 | --- | --- | --- |
 | Aparecemos para a necessidade certa? | Search Console, impressões e cliques por consulta e página. Separar buscas pela marca. CTR = cliques / impressões. | Se a URL não aparece, verificar indexação e links. Se aparece com baixo CTR para a mesma posição e dispositivo, testar título e descrição. |
-| A calculadora ajuda na decisão? | Entre as sessões com `calculator_use`, contar as que seguem para o serviço ou para o contato. Comparar com o total de sessões que abriram a calculadora. | Se o uso for baixo, observar se os campos e o exemplo são compreensíveis. Se há uso sem avanço, revisar a orientação sobre como testar a estimativa. |
+| As ferramentas ajudam na decisão? | Entre as sessões com `calculator_use` ou `comparator_use`, contar as que seguem para o serviço ou para o contato. Comparar com o total de sessões que abriram cada ferramenta. | Se o uso for baixo, observar se os campos e o exemplo são compreensíveis. Se há uso sem avanço, revisar a orientação sobre como testar a estimativa. |
 | A visita gera intenção de contato? | Após ativação, dividir as sessões que tiveram `email_click` ou `email_copy` pelas sessões do mesmo grupo de entrada. Contar uma sessão com as duas ações apenas uma vez. Separar canal, idioma e serviço. | Se há sessões e poucos sinais de contato, conferir o endereço, a clareza do exemplo e a chamada para contato no celular. |
 | O pedido vira trabalho? | Comercial, novos contatos qualificados, propostas e contratos por serviço. Taxa de fechamento = contratos / oportunidades qualificadas do mesmo período de entrada. | Se há cliques e poucos pedidos, testar o e-mail e perguntar ao cliente como chegou até nós. Se há pedidos incompatíveis, explicitar escopo e público. |
 
