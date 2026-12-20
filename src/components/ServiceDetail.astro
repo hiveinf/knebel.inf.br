@@ -2,6 +2,7 @@
 import CopyButton from './CopyButton.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import ContactLink from './ContactLink.astro';
+import SupportTriage from './SupportTriage.astro';
 import { translations, type Lang } from '../i18n';
 import { pagePath, services, type Service } from '../i18n/routes';
 import { illustrationProps } from '../lib/images';
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const { lang, id } = Astro.props;
-const { services: t, calculator, comparator, copy } = translations[lang];
+const { services: t, calculator, comparator, copy, triage, contact } = translations[lang];
 const service = t.items[id];
 const { detail } = service;
 ---
@@ -42,6 +43,10 @@ const { detail } = service;
       <CopyButton target="questions" t={copy} />
     </section>
   </div>
+
+  {id === 'support' && (
+    <SupportTriage t={triage} manualCopy={copy.manual} email={contact.email} subject={detail.name} />
+  )}
 
   <section class="related">
     <h2>{t.related}</h2>

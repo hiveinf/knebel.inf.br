@@ -1,0 +1,236 @@
+---
+import type { UI } from '../i18n/types';
+
+interface Props {
+  t: UI['triage'];
+  manualCopy: string;
+  email: string;
+  subject: string;
+}
+
+const { t, manualCopy, email, subject } = Astro.props;
+---
+
+<section
+  id="support-triage"
+  class="triage"
+  hidden
+  data-local={email.split('@')[0]}
+  data-domain={email.split('@')[1]}
+  data-subject={subject}
+  data-empty-note={t.emptyNote}
+  data-label-kind={t.labels.kind}
+  data-label-tool={t.labels.tool}
+  data-label-tried={t.labels.tried}
+  data-label-screen={t.labels.screen}
+>
+  <h2>{t.heading}</h2>
+  <p class="note">{t.note}</p>
+  <form autocomplete="off" novalidate aria-label={t.heading}>
+    <fieldset>
+      <legend>{t.kindLegend}</legend>
+      <label class="choice">
+        <input type="radio" name="triage-kind" value={t.kindError} checked />
+        <span>{t.kindError}</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="triage-kind" value={t.kindTraining} />
+        <span>{t.kindTraining}</span>
+      </label>
+    </fieldset>
+    <div class="fields">
+      <div>
+        <label for="triage-tool">{t.toolLabel}</label>
+        <input id="triage-tool" type="text" maxlength="120" placeholder={t.toolPlaceholder} />
+      </div>
+      <div>
+        <label for="triage-tried">{t.triedLabel}</label>
+        <textarea id="triage-tried" rows="2" maxlength="500" placeholder={t.triedPlaceholder}></textarea>
+      </div>
+      <div>
+        <label for="triage-screen">{t.screenLabel}</label>
+        <textarea id="triage-screen" rows="2" maxlength="500" placeholder={t.screenPlaceholder}></textarea>
+      </div>
+    </div>
+  </form>
+  <div role="alert" class="warning" data-warning={t.sensitiveWarning}></div>
+  <div class="preview-wrap">
+    <p class="preview-label" id="triage-preview-label">{t.previewLabel}</p>
+    <pre id="triage-preview" aria-labelledby="triage-preview-label"></pre>
+  </div>
+  <div class="actions">
+    <button
+      type="button"
+      data-triage-copy
+      data-success={t.copied}
+      data-manual={manualCopy}
+    >
+      {t.copyLabel}
+    </button>
+    <a data-triage-mailto class="mailto">{t.mailtoLabel}</a>
+    <button type="button" data-triage-reset class="secondary">{t.resetLabel}</button>
+    <span role="status"></span>
+  </div>
+</section>
+
+<script>
+  import { initSupportTriage } from '../scripts/triage';
+  initSupportTriage();
+</script>
+
+<style>
+  .triage {
+    border-bottom: 1px solid var(--rule);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 2.65vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+  }
+
+  .note {
+    margin-top: 0.9rem;
+    max-width: 60ch;
+  }
+
+  form {
+    margin-top: 1.5rem;
+  }
+
+  fieldset {
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  legend, label, .preview-label, button, .mailto {
+    font-weight: 600;
+  }
+
+  legend {
+    margin-bottom: 0.5rem;
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem 1.75rem;
+  }
+
+  input[type="text"], textarea {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: 0.45rem;
+    margin-top: 0.45rem;
+    font: inherit;
+    color: inherit;
+    background: #fffdf9;
+  }
+
+  .warning:empty {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .warning {
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid #932c18;
+    background: #932c1812;
+    color: #932c18;
+    font-weight: 600;
+  }
+
+  .preview-wrap {
+    margin-top: 1.5rem;
+    border-left: 3px solid var(--blue);
+    padding-left: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  pre {
+    margin-top: 0.45rem;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  button, .mailto {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  [data-triage-copy] {
+    color: white;
+    background: var(--blue);
+    outline-color: var(--blue);
+    border: 0;
+    border-radius: 2rem;
+    padding: 0.7rem 1.5rem;
+  }
+
+  [data-triage-copy]:hover:not(:disabled) {
+    background: var(--ink);
+  }
+
+  [data-triage-copy]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .mailto[aria-disabled="true"] {
+    color: #4a5568;
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  .mailto {
+    color: var(--blue);
+    outline-color: var(--blue);
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    padding: 0.65rem 1.4rem;
+  }
+
+  .mailto:not([aria-disabled="true"]):hover {
+    background: var(--blue);
+    color: white;
+  }
+
+  .secondary {
+    background: none;
+    border: 0;
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

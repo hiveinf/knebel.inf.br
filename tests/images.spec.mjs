@@ -89,7 +89,7 @@ test('as páginas principais mantêm CLS <= 0,05 e LCP dentro do orçamento em l
 
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/pt/', '/en/', '/pt/software-sob-medida/', '/pt/calculadora-de-automacao/', '/pt/comparador-de-ferramentas/']) {
+    for (const path of ['/pt/', '/en/', '/pt/software-sob-medida/', '/pt/suporte-tecnico-remoto/', '/pt/calculadora-de-automacao/', '/pt/comparador-de-ferramentas/']) {
       await page.goto(path, { waitUntil: 'load' });
       await page.evaluate(async () => {
         await document.fonts.ready;

@@ -130,6 +130,32 @@ export interface UI {
     questions: { label: string; success: string };
     manual: string;
   };
+  triage: {
+    heading: string;
+    note: string;
+    kindLegend: string;
+    kindError: string;
+    kindTraining: string;
+    toolLabel: string;
+    toolPlaceholder: string;
+    triedLabel: string;
+    triedPlaceholder: string;
+    screenLabel: string;
+    screenPlaceholder: string;
+    previewLabel: string;
+    copyLabel: string;
+    copied: string;
+    mailtoLabel: string;
+    resetLabel: string;
+    sensitiveWarning: string;
+    emptyNote: string;
+    labels: {
+      kind: string;
+      tool: string;
+      tried: string;
+      screen: string;
+    };
+  };
   contact: {
     at: string;
     heading: string;
