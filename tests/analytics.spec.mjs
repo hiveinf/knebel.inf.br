@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs';
 import { test, expect, origin } from './site.mjs';
 
 const id = 'G-0000000000';
@@ -12,11 +13,22 @@ for (const [scenario, directory] of [['sem ID', 'dist'], ['ID inválido', '.astr
     test.use({ directory });
 
     test('as páginas não incluem integração, aviso ou controle de cookies', async ({ page }) => {
-      for (const path of ['/pt/', '/en/it-consulting/']) {
-        await page.goto(path);
-        await expect(page.locator('script:not([type="application/ld+json"]), [data-analytics], [aria-controls="analytics"]')).toHaveCount(0);
-        expect(await page.content()).not.toMatch(/googletagmanager|google-analytics|Google Analytics|G-0000000000|GTM-INVALID/);
+      for (const file of globSync('**/*.{html,js}', { cwd: directory })) {
+        const content = readFileSync(directory + '/' + file, 'utf8');
+        expect(content, file).not.toMatch(/googletagmanager|google-analytics|Google Analytics|G-0000000000|GTM-INVALID|dataLayer|analytics_storage/);
       }
+      const external = [];
+      page.on('request', request => {
+        if (new URL(request.url()).origin !== origin) external.push(request.url());
+      });
+      for (const path of ['/pt/', '/en/it-consulting/', '/pt/calculadora-de-automacao/']) {
+        await page.goto(path);
+        await expect(page.locator('[data-analytics], [aria-controls="analytics"]')).toHaveCount(0);
+        expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
+        expect(await page.evaluate(() => localStorage.length)).toBe(0);
+      }
+      expect(external).toEqual([]);
+      expect(await page.context().cookies()).toEqual([]);
     });
   });
 }

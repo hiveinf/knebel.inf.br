@@ -1,0 +1,84 @@
+---
+import type { UI } from '../i18n/types';
+
+interface Props {
+  target: 'email' | 'questions';
+  t: UI['copy'];
+}
+
+const { target, t } = Astro.props;
+---
+
+<div class="copy">
+  <button
+    type="button" hidden
+    data-copy={target}
+    data-success={t[target].success}
+    data-manual={t.manual}
+  >
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="8" y="8" width="13" height="13" rx="2" />
+      <path d="M4 16H3V3h13v1" />
+    </svg>
+    {t[target].label}
+  </button>
+  <span role="status"></span>
+</div>
+
+<script>
+  // Wait for deferred scripts, including the CDN's email decoder.
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+      const kind = button.dataset.copy!;
+      const target = document.getElementById('copy-' + kind)!;
+      const status = button.nextElementSibling!;
+      const text = kind === 'email'
+        ? target.textContent!.trim()
+        : Array.from(target.querySelectorAll('li'), li => li.textContent!.trim()).join('\n');
+      if (!text || (kind === 'email' && !/^[^\s@]+@knebel\.inf\.br$/.test(text))) continue;
+
+      button.hidden = false;
+      button.onclick = async () => {
+        status.textContent = '';
+        try {
+          await navigator.clipboard.writeText(text);
+          status.textContent = button.dataset.success!;
+          if (kind === 'email') document.dispatchEvent(new Event('email-copied'));
+        } catch {
+          window.getSelection()?.selectAllChildren(target);
+          status.textContent = button.dataset.manual!;
+        }
+      };
+    }
+  });
+</script>
+
+<style>
+  .copy:has(button:not([hidden])) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    margin-block: 0.5rem;
+  }
+
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  button:hover, button:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

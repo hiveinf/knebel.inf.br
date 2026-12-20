@@ -94,6 +94,10 @@ if (location.origin === canonical.origin) {
     }
   });
 
+  document.addEventListener('email-copied', () => {
+    analytics.track('email_copy', { link_position: 'general' });
+  });
+
   // The CDN may rewrite mailto links. Never send their URLs or visible labels.
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;

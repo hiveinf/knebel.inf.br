@@ -1,12 +1,14 @@
 ---
+import CopyButton from './CopyButton.astro';
 import type { UI } from '../i18n/types';
 
 interface Props {
   t: UI['contact'];
+  copy: UI['copy'];
   subject?: string;
 }
 
-const { t, subject } = Astro.props;
+const { t, copy, subject } = Astro.props;
 const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(subject) : ''}`;
 ---
 
@@ -15,11 +17,12 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
     <div>
       <h2>{t.heading} <em>{t.emphasis}</em></h2>
       <a class="general" href={mailto} data-email="general">
-        {t.email}
+        <span id="copy-email">{t.email}</span>
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M5 19 19 5M5 5h14v14" />
         </svg>
       </a>
+      <CopyButton target="email" t={copy} />
       <p>{t.description}</p>
     </div>
     <div class="partners">
@@ -58,12 +61,13 @@ const mailto = `mailto:${t.email}${subject ? '?subject=' + encodeURIComponent(su
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-block: 1.5rem 1rem;
+    margin-top: 1.5rem;
     font-size: clamp(1.25rem, 2vw, 2rem);
     letter-spacing: -0.025em;
   }
 
   .contact p {
+    margin-top: 0.75rem;
     color: #c9d5ee;
     line-height: 1.55;
   }
