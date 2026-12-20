@@ -1,8 +1,9 @@
 ---
 import Favicons from '../components/Favicons.astro';
-import { alternates } from '../i18n/routes';
+import SocialMeta from '../components/SocialMeta.astro';
+import { pageMetadata } from '../lib/seo';
 
-const urls = alternates('home', Astro.site!);
+const { urls, title, description, image } = pageMetadata('home', 'pt', Astro.site!);
 const website = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -17,6 +18,8 @@ const website = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Knebel &amp; Knebel</title>
+    <meta name="description" content={description} />
+    <SocialMeta lang="pt" title={title} description={description} canonicalURL={urls['x-default']} image={image} />
     <Favicons />
     <link rel="canonical" href={urls['x-default']} />
     {Object.entries(urls).map(([hreflang, href]) => (

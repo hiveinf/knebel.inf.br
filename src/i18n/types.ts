@@ -85,6 +85,11 @@ export interface UI {
     revoke: string;
     keep: string;
   };
+  share: {
+    home: string;
+    calculator: { heading: string; emphasis: string };
+    art: Record<Service, string>;
+  };
   copy: {
     email: { label: string; success: string };
     questions: { label: string; success: string };
