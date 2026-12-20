@@ -153,45 +153,35 @@ Se um canal não existir, escolher outro já usado pelo público e ajustar a ori
 Acompanhar pedidos por canal antes de ampliar a divulgação. Não atribuir diferenças
 entre serviços só ao canal, pois público, assunto e destino também variam.
 
-### Quatro textos para testar
+### Kit de divulgação em português e inglês
 
-Os textos são rascunhos. Antes de usar um deles, confirmar se o canal está ativo,
-se o link abre na língua correta e se a equipe consegue responder aos pedidos.
-Substituir o comando pela URL que ele imprime. Usar o mesmo idioma na publicação
-e no destino. Não colocar identificadores de pessoas nos links.
+O kit leva o texto e o link de cada ação, o cartão JPEG com a descrição da
+imagem e um QR para impressão em PNG e SVG. Os [dez rascunhos](../scripts/divulgacao/textos.mjs)
+cobrem a apresentação da empresa, os três serviços e a calculadora. As cópias
+são locais. O comando não envia mensagens nem faz publicações.
 
-**Software sob medida, em português**
+| Uso | Comando | Arquivo gerado em `artifacts/divulgacao/` |
+| --- | --- | --- |
+| Preparar uma ação com os destinos já publicados | `npm run divulgacao -- --publicados` | `publicados.zip` |
+| Planejar todas as ações a partir do build local | `npm run divulgacao` | `completo.zip` |
 
-> Sua equipe recebe o pedido pelo site e digita tudo de novo no sistema da oficina?
-> Antes de pensar em trocar de programa, acompanhe um pedido até a bancada. Onde
-> alguém copia dados? O que precisa ser corrigido quando o prazo muda? Veja como
-> decidir se uma integração resolve o problema.
+O primeiro comando consulta o domínio em HTTPS, sem parâmetros e sem executar
+scripts. Só inclui endereços que respondem 200 com a canônica e o idioma esperados.
+Lista fora do pacote cada redirecionamento, erro, idioma incorreto ou destino que
+não pôde confirmar. Se nenhum destino for confirmado, interrompe a geração. O
+segundo comando inclui páginas que podem ainda não estar no ar. Os dois usam
+as imagens e os textos locais e funcionam com o GA4 desligado.
 
-`npm run --silent campanha -- pt software linkedin social`
-
-**Automação, em português**
-
-> Imagine uma gráfica que prepara 100 orçamentos por mês. Se o preparo cair de 15
-> para 3 minutos, incluindo a conferência, a equipe ganha 20 horas no mês. Quanto
-> mudaria na sua rotina? Faça a conta com seus números, sem cadastro.
-
-`npm run --silent campanha -- pt calculator linkedin social`
-
-**Consultoria, em inglês**
-
-> Choosing between two inventory systems? Try the same sample order in both.
-> Check what happens when the customer changes the quantity after payment.
-> See how to compare integration work, migration and training before switching.
-
-`npm run --silent campanha -- en consulting partners referral`
-
-**Suporte, em português**
-
-> A opção de exportar um relatório desapareceu? Anote o programa, o que tentou
-> fazer e o que apareceu na tela. Com essas três informações, a equipe já consegue
-> começar a entender o problema. Veja como pedir suporte sem enviar senhas.
-
-`npm run --silent campanha -- pt support newsletter email`
+1. Gerar o pacote adequado à ação. Extrair o ZIP e abrir `index.html`. O índice
+   funciona offline. Os arquivos ficam separados por idioma e por página.
+2. Escolher o canal para ajustar a URL. LinkedIn, WhatsApp, newsletter e parceiros
+   têm links próprios. Para divulgação impressa, usar o QR e manter a margem
+   branca. Conferir a leitura de uma prova no tamanho final.
+3. Adaptar o texto à conversa e usar a descrição da imagem no campo de texto
+   alternativo. Sem JavaScript, abrir `divulgacao.txt` na pasta correspondente.
+4. Conferir o destino antes de distribuir o material. Regenerar o pacote após
+   publicações, mudanças de rota ou correções no domínio. Registrar data, canal,
+   idioma e serviço para a revisão mensal.
 
 ## Medir o que traz clientes
 
