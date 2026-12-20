@@ -1,5 +1,6 @@
 ---
 import Calculator from '../../components/Calculator.astro';
+import Comparator from '../../components/Comparator.astro';
 import ServiceDetail from '../../components/ServiceDetail.astro';
 import { languages } from '../../i18n';
 import { pages, slugs } from '../../i18n/routes';
@@ -18,5 +19,9 @@ const { id } = Astro.props;
 ---
 
 <Base lang={lang} page={id}>
-  {id === 'calculator' ? <Calculator lang={lang} /> : <ServiceDetail lang={lang} id={id} />}
+  {id === 'calculator'
+    ? <Calculator lang={lang} />
+    : id === 'comparator'
+      ? <Comparator lang={lang} />
+      : <ServiceDetail lang={lang} id={id} />}
 </Base>

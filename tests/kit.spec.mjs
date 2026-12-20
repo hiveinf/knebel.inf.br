@@ -7,11 +7,11 @@ import { createKit } from '../scripts/divulgacao.mjs';
 import { pagePath, pages, locales } from '../src/i18n/routes.ts';
 import { campaignFields, campaigns } from '../src/lib/campaigns.ts';
 
-test('o pacote completo contém textos, cartões e QR legíveis para as dez páginas', async () => {
+test('o pacote completo contém textos, cartões e QR legíveis para todas as páginas', async () => {
   const { archive, included, skipped } = await createKit();
   const files = unzipSync(archive);
   expect(skipped).toEqual([]);
-  expect(included).toHaveLength(10);
+  expect(included).toHaveLength(pages.length * Object.keys(locales).length);
   for (const lang of Object.keys(locales)) {
     for (const page of pages) {
       const folder = lang + '/' + page + '/';
@@ -34,7 +34,9 @@ test('o pacote completo contém textos, cartões e QR legíveis para as dez pág
       expect(target, folder).toBe(links.find(link => link.includes('utm_source=print&utm_medium=qr')));
     }
   }
-  expect(strFromU8(files['index.html'])).not.toMatch(/googletagmanager|G-0000000000|dataLayer/);
+  const indexHtml = strFromU8(files['index.html']);
+  expect(indexHtml).not.toMatch(/googletagmanager|G-0000000000|dataLayer|>undefined</);
+  expect(indexHtml).toContain('>Comparador<');
 });
 
 test('o pacote de destinos publicados exige resposta 200, idioma e canônica e não segue redirecionamentos', async () => {
@@ -52,9 +54,9 @@ test('o pacote de destinos publicados exige resposta 200, idioma e canônica e n
     }
     return new Response('indisponível', { status: 404 });
   } });
-  expect(seen).toEqual(Array(10).fill([origin, '']));
+  expect(seen).toEqual(Array(pages.length * Object.keys(locales).length).fill([origin, '']));
   expect(result.included.sort()).toEqual(['/en/', '/pt/']);
-  expect(result.skipped).toHaveLength(8);
+  expect(result.skipped).toHaveLength(pages.length * Object.keys(locales).length - 2);
   const files = unzipSync(result.archive);
   expect(Object.keys(files).every(file => file === 'index.html' || file.includes('/home/'))).toBe(true);
   expect(strFromU8(files['index.html'])).not.toContain('software-sob-medida');

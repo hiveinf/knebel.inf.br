@@ -32,7 +32,10 @@ export function renderIndex(entries, published) {
   const date = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const languages = { pt: 'Português', en: 'Inglês' };
   const groups = Object.keys(languages).filter(lang => entries.some(entry => entry.lang === lang));
-  const shortcuts = { home: 'Início', software: 'Software', consulting: 'Consultoria', support: 'Suporte', calculator: 'Calculadora' };
+  const shortcuts = {
+    home: 'Início', software: 'Software', consulting: 'Consultoria',
+    support: 'Suporte', calculator: 'Calculadora', comparator: 'Comparador',
+  };
   const navigation = groups.map(lang => {
     const links = entries.filter(entry => entry.lang === lang).map(({ page }) =>
       `<a href="#${lang}-${page}">${shortcuts[page]}</a>`);

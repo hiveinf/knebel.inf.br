@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { lang, id } = Astro.props;
-const { services: t, calculator, copy } = translations[lang];
+const { services: t, calculator, comparator, copy } = translations[lang];
 const service = t.items[id];
 const { detail } = service;
 ---
@@ -32,6 +32,7 @@ const { detail } = service;
       <h2>{detail.exampleTitle}</h2>
       {detail.example.map(text => <p>{text}</p>)}
       {id === 'software' && <p><a href={pagePath('calculator', lang)}>{calculator.link}</a></p>}
+      {id === 'consulting' && <p><a href={pagePath('comparator', lang)}>{comparator.link}</a></p>}
     </section>
     <section>
       <h2>{t.firstEmail}</h2>

@@ -72,6 +72,39 @@ export interface UI {
     next: string;
     action: string;
   };
+  comparator: {
+    currentMonthly: string;
+    currentAdjust: string;
+    newMonthly: string;
+    migration: string;
+    trainingHours: string;
+    hourlyCost: string;
+    calculate: string;
+    reset: string;
+    keepLabel: string;
+    switchLabel: string;
+    diffLabel: string;
+    moreExpensive: string;
+    cheaper: string;
+    same: string;
+    payback: string;
+    noPayback: string;
+    pending: string;
+    note: string;
+    amountError: string;
+    hoursError: string;
+    name: string;
+    link: string;
+    heading: string;
+    emphasis: string;
+    intro: string;
+    exampleTitle: string;
+    example: string;
+    formula: string;
+    nextTitle: string;
+    next: string;
+    action: string;
+  };
   analytics: {
     settings: string;
     title: string;
@@ -89,6 +122,7 @@ export interface UI {
   share: {
     home: string;
     calculator: { heading: string; emphasis: string };
+    comparator: { heading: string; emphasis: string };
     art: Record<Service, string>;
   };
   copy: {

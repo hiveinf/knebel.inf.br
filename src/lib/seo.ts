@@ -10,7 +10,11 @@ const DEFAULT_TITLES: Record<Lang, string> = {
 export function pageMetadata(page: Page, lang: Lang, base: URL) {
   const t = translations[lang];
   const service = isService(page) ? t.services.items[page] : undefined;
-  const detail = page === 'calculator' ? t.calculator : service?.detail;
+  const detail = page === 'calculator'
+    ? t.calculator
+    : page === 'comparator'
+      ? t.comparator
+      : service?.detail;
   const title = detail ? `${detail.name} | Knebel & Knebel` : DEFAULT_TITLES[lang];
   const description = detail?.intro ?? t.hero.description;
   const image = socialImage(page, lang, base);

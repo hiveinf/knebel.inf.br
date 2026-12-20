@@ -28,7 +28,7 @@ define como avaliar os resultados.
    Para a pergunta “em que proporção das sessões houve intenção de contato?”, usar a taxa de
    eventos principais da sessão filtrada por esse evento. Se quiser também contar
    no máximo uma intenção por visita, selecionar [uma vez por sessão](https://support.google.com/analytics/answer/13366706?hl=pt-BR).
-   Começar com `email_copy` e `calculator_use` como eventos auxiliares. Evitar
+   Começar com `email_copy`, `calculator_use` e `comparator_use` como eventos auxiliares. Evitar
    atribuir valor monetário ou usar `generate_lead` para essas interações.
 
 ## 2. Configurar o build e publicar
@@ -64,12 +64,13 @@ processado pelo Google.
 | `page_view` | Uma vez por documento com aceite. A raiz de redirecionamento e o 404 ficam de fora. | Nenhum |
 | `service_click` | Clique em um serviço na página inicial ou em outro serviço relacionado | `link_position` com `services` ou `related` e `selected_service` com o destino |
 | `calculator_use` | Primeiro cálculo válido por página depois do aceite. O exemplo inicial, a restauração e as alterações de campo ficam de fora. | Nenhum. Os valores e resultados ficam no navegador. |
-| `contact_cta_click` | Clique na chamada que leva à seção de contato | `link_position` com `navigation`, `hero` ou `calculator` |
+| `comparator_use` | Primeira comparação válida de custos por página depois do aceite. O exemplo inicial, a restauração e as alterações de campo ficam de fora. | Nenhum. Os valores e resultados ficam no navegador. |
+| `contact_cta_click` | Clique na chamada que leva à seção de contato | `link_position` com `navigation`, `hero`, `calculator` ou `comparator` |
 | `email_click` | Clique em um dos links de e-mail da seção de contato | `link_position` com `general` ou `partner` |
 | `email_copy` | Cópia do endereço geral confirmada pelo navegador. Não inclui falhas, seleção manual nem cópia do roteiro. | `link_position` com `general` |
 
 Todos levam o idioma da página (`pt-BR` ou `en`) e o grupo de conteúdo de origem
-(`home`, `software`, `consulting`, `support` ou `calculator`). Os eventos próprios usam identificadores
+(`home`, `software`, `consulting`, `support`, `calculator` ou `comparator`). Os eventos próprios usam identificadores
 fixos, sem o destinatário, o assunto ou o texto do link. A localização enviada é a
 canônica. A referência contém apenas a origem, sem caminho, consulta ou fragmento.
 O GA4 também pode registrar eventos de sistema como início de sessão e engajamento.
@@ -99,7 +100,7 @@ https://knebel.inf.br/pt/software-sob-medida/?utm_source=linkedin&utm_medium=soc
 | --- | --- |
 | `utm_source` | `linkedin`, `instagram`, `facebook`, `google`, `whatsapp`, `newsletter`, `partners`, `parceiros`, `print` |
 | `utm_medium` | `social`, `email`, `referral`, `organic`, `cpc`, `qr` |
-| `utm_campaign` | `software`, `consultoria`, `consulting`, `suporte`, `support`, `automacao`, `automation`, `institucional` |
+| `utm_campaign` | `software`, `consultoria`, `consulting`, `suporte`, `support`, `automacao`, `automation`, `comparador`, `comparator`, `institucional` |
 
 Escolher a página pelo identificador abaixo. O programa usa a rota cadastrada no
 site e define a campanha conforme o idioma. A mídia deve representar o canal real.
@@ -113,6 +114,7 @@ O [kit de divulgação](aquisicao.md#kit-de-divulgação-em-português-e-inglês
 | `consulting` | `consultoria` | `consulting` |
 | `support` | `suporte` | `support` |
 | `calculator` | `automacao` | `automation` |
+| `comparator` | `comparador` | `comparator` |
 
 Os valores são convertidos para minúsculas e mapeados para os
 [campos de campanha do GA4](https://developers.google.com/analytics/devguides/collection/ga4/reference/config).

@@ -34,6 +34,7 @@ import '../styles/global.css';
                 <li><a href={home}>{t.services.home}</a></li>
                 {services.map(id => <li><a href={pagePath(id, lang)}>{t.services.items[id].title}</a></li>)}
                 <li><a href={pagePath('calculator', lang)}>{t.calculator.name}</a></li>
+                <li><a href={pagePath('comparator', lang)}>{t.comparator.name}</a></li>
                 <li><a href={home + '#contato'}>{t.nav.contact}</a></li>
               </ul>
             </nav>
