@@ -1,0 +1,35 @@
+{
+  "ref": "knebel_site_security_headers",
+  "description": "Knebel & Knebel - Cabeçalhos de segurança para o site institucional",
+  "expression": "(http.host eq \"knebel.inf.br\")",
+  "action": "rewrite",
+  "action_parameters": {
+    "headers": {
+      "Strict-Transport-Security": {
+        "operation": "set",
+        "value": "max-age=31536000"
+      },
+      "X-Content-Type-Options": {
+        "operation": "set",
+        "value": "nosniff"
+      },
+      "Referrer-Policy": {
+        "operation": "set",
+        "value": "strict-origin-when-cross-origin"
+      },
+      "Permissions-Policy": {
+        "operation": "set",
+        "value": "camera=(), geolocation=(), microphone=()"
+      },
+      "X-Frame-Options": {
+        "operation": "set",
+        "value": "DENY"
+      },
+      "Content-Security-Policy": {
+        "operation": "set",
+        "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      }
+    }
+  },
+  "enabled": true
+}
