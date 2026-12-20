@@ -1,5 +1,5 @@
 @import '@fontsource-variable/dm-sans';
-@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource/newsreader/400-italic.css';
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -48,7 +48,7 @@ h2 {
 }
 
 h1 em, h2 em {
-  font-family: 'Newsreader Variable', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.04em;
 }

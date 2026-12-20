@@ -11,7 +11,7 @@ function font(path: string): Font {
 }
 
 const sans = font('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2');
-const italic = font('@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2');
+const italic = font('@fontsource/newsreader/files/newsreader-latin-400-italic.woff2');
 const ink = '#092858';
 const blue = '#1146ac';
 
