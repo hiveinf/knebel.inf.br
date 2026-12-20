@@ -18,6 +18,7 @@ function published(directory) {
     const file = directory + pathname + (pathname.endsWith('/') ? 'index.html' : '');
     const type = {
       jpg: 'image/jpeg', png: 'image/png', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2',
+      webmanifest: 'application/manifest+json', txt: 'text/plain',
     }[file.split('.').at(-1)] ?? 'text/html';
     return new Response(readFileSync(file), { headers: { 'content-type': type } });
   };
@@ -249,4 +250,22 @@ test('confere cabeçalhos de segurança, cache longo em /_astro/ e detecta beaco
     request: async () => new Response('<html></html>', { headers: goodHeaders }),
   });
   expect(noAsset.errors.join('\n')).toMatch(/nenhum arquivo \/_astro\//);
+});
+
+test('detecta ausência ou divergência em site.webmanifest, llms.txt e link de manifesto', async () => {
+  const baseline = published('dist');
+  const { errors } = await checkPublication({ request: async (input, options) => {
+    const { pathname } = new URL(input);
+    if (pathname === '/site.webmanifest') return new Response('{}', { status: 404 });
+    if (pathname === '/llms.txt') return new Response('desatualizado');
+    const response = await baseline(input, options);
+    if (pathname === '/pt/') {
+      return new Response((await response.text()).replace(/<link rel="manifest"[^>]*>/, ''));
+    }
+    return response;
+  } });
+  const failures = errors.join('\n');
+  expect(failures).toMatch(/site\.webmanifest.*HTTP 404/);
+  expect(failures).toMatch(/llms\.txt.*diferente/);
+  expect(failures).toMatch(/\/pt\/ .*manifest/);
 });

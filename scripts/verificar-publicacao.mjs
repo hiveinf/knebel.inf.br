@@ -57,6 +57,13 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     const actual = await response.text();
     if (actual.trim() !== local('sitemap.xml').trim()) throw new Error('conteúdo diferente do build');
   });
+  for (const extra of ['site.webmanifest', 'llms.txt']) {
+    await check(new URL(extra, site), async response => {
+      requireStatus(response, 200);
+      const actual = await response.text();
+      if (actual.trim() !== local(extra).trim()) throw new Error('conteúdo diferente do build');
+    });
+  }
 
   for (const file of [...files, '404.html']) {
     const missing = file === '404.html';
