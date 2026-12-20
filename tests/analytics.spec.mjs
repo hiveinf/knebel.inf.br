@@ -85,7 +85,7 @@ test.describe('com ID', () => {
       ['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }],
       ['consent', 'update', { analytics_storage: 'granted' }],
     ]);
-    expect(data.find(([name]) => name === 'config')).toEqual(['config', id, expect.objectContaining({
+    const expectedConfig = expect.objectContaining({
       send_page_view: false,
       allow_ad_personalization_signals: false,
       allow_google_signals: false,
@@ -94,7 +94,10 @@ test.describe('com ID', () => {
       campaign_source: 'linkedin',
       campaign_medium: 'social',
       campaign_name: 'software',
-    })]);
+    });
+    expect(data.findIndex(([name]) => name === 'set')).toBeLessThan(data.findIndex(([name]) => name === 'js'));
+    expect(data.find(([name]) => name === 'set')).toEqual(['set', expectedConfig]);
+    expect(data.find(([name]) => name === 'config')).toEqual(['config', id, expectedConfig]);
     expect(data.filter(([name]) => name === 'event')).toEqual([
       ['event', 'page_view', expect.objectContaining({ site_language: 'pt-BR', content_group: 'software' })],
     ]);

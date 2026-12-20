@@ -47,8 +47,7 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
       ad_personalization: 'denied',
     });
     gtag('consent', 'update', { analytics_storage: 'granted' });
-    gtag('js', new Date());
-    gtag('config', measurementId, {
+    const config = {
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
@@ -59,7 +58,11 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
       page_location: canonical.href,
       page_referrer: document.referrer ? new URL(document.referrer).origin : '',
       ...campaignFields(new URLSearchParams(location.search)),
-    });
+    };
+    // Apply settings before gtag('js') so Google Tag's auto-init respects send_page_view and page_location.
+    gtag('set', config);
+    gtag('js', new Date());
+    gtag('config', measurementId, config);
     track('page_view');
 
     const script = document.createElement('script');
