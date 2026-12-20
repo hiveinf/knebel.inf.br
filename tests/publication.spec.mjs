@@ -1,0 +1,95 @@
+import { readFileSync } from 'node:fs';
+import { test, expect, origin } from './site.mjs';
+import { checkPublication } from '../scripts/verificar-publicacao.mjs';
+
+function published(directory) {
+  return async (url, options) => {
+    expect(options.redirect).toBe('manual');
+    const { pathname, search, hostname, protocol } = new URL(url);
+    expect([new URL(origin).hostname, 'www.' + new URL(origin).hostname]).toContain(hostname);
+    if (protocol === 'http:' || hostname.startsWith('www.')) {
+      return Response.redirect(origin + pathname + search, 301);
+    }
+    if (pathname === '/pagina-inexistente-de-teste/') {
+      return new Response(readFileSync(directory + '/404.html'), { status: 404 });
+    }
+    const file = directory + pathname + (pathname.endsWith('/') ? 'index.html' : '');
+    return new Response(readFileSync(file), {
+      headers: { 'content-type': file.endsWith('.jpg') ? 'image/jpeg' : 'text/html' },
+    });
+  };
+}
+
+test('confere uma publicação coerente com o build esperado, com e sem ID', async () => {
+  for (const directory of ['dist', '.astro/test-ga4']) {
+    const report = await checkPublication({ directory, request: published(directory) });
+    expect(report.errors).toEqual([]);
+    expect(report.checked).toBeGreaterThan(20);
+  }
+});
+
+test('sinaliza conteúdo antigo, tag indevida, falhas de imagem, 404 e perda de campanha', async () => {
+  const baseline = published('dist');
+  const report = await checkPublication({ request: async (input, options) => {
+    const url = new URL(input);
+    const { pathname } = url;
+    if (url.protocol === 'http:') return new Response('ok');
+    if (url.hostname.startsWith('www.')) return Response.redirect(origin + pathname, 301);
+    if (pathname === '/sitemap.xml') return new Response('<urlset/>');
+    if (pathname === '/pt/') return published('.astro/test-ga4')(input, options);
+    if (pathname === '/en/') return new Response('<html><title>Old version</title></html>');
+    if (pathname === '/pagina-inexistente-de-teste/') return new Response('missing');
+    if (pathname === '/og-image.jpg') return new Response('missing', { status: 404 });
+    return baseline(input, options);
+  } });
+  const failures = report.errors.join('\n');
+  expect(failures).toMatch(/sitemap.xml.*diferente/);
+  expect(failures).toMatch(/\/pt\/ .*analytics/);
+  expect(failures).toMatch(/\/en\/ .*canonical/);
+  expect(failures).toMatch(/inexistente.*esperado 404/);
+  expect(failures).toMatch(/og-image.jpg.*HTTP 404/);
+  expect(failures).toMatch(/http:\/\/knebel.*esperado 301/);
+  expect(failures).toMatch(/www\.knebel.*campanha/);
+});
+
+test('aceita a normalização permanente em duas etapas e nunca segue outro domínio', async () => {
+  const baseline = published('dist');
+  const calls = [];
+  const request = async (input, options) => {
+    const url = new URL(input);
+    calls.push(url.hostname);
+    if (url.protocol === 'http:' && url.hostname.startsWith('www.')) {
+      url.protocol = 'https:';
+      return Response.redirect(url, 308);
+    }
+    if (url.protocol === 'http:') return Response.redirect('https://fora.example.org/pt/', 301);
+    return baseline(input, options);
+  };
+  const { errors } = await checkPublication({ request });
+  expect(calls).not.toContain('fora.example.org');
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toMatch(/^http:\/\/knebel\.inf\.br/);
+});
+
+test('respeita as regras adicionais do proxy e detecta bloqueios de busca', async () => {
+  const baseline = published('dist');
+  for (const [agent, blocked] of [['Google-Extended', false], ['Googlebot', true]]) {
+    const report = await checkPublication({ request: async (input, options) => {
+      const response = await baseline(input, options);
+      if (new URL(input).pathname !== '/robots.txt') return response;
+      return new Response(`User-agent: ${agent}\nDisallow: /en/\n\n` + await response.text());
+    } });
+    if (blocked) expect(report.errors.join('\n')).toMatch(/Googlebot.*\/en\//);
+    else expect(report.errors).toEqual([]);
+  }
+});
+
+test('detecta um noindex inserido pelo servidor mesmo com HTML correto', async () => {
+  const baseline = published('dist');
+  const report = await checkPublication({ request: async (input, options) => {
+    const response = await baseline(input, options);
+    if (new URL(input).pathname === '/en/') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  } });
+  expect(report.errors.join('\n')).toMatch(/\/en\/ .*X-Robots-Tag/);
+});
