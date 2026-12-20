@@ -1,6 +1,15 @@
 ---
 import Favicons from '../components/Favicons.astro';
-const site = 'https://knebel.inf.br';
+import { alternates } from '../i18n/routes';
+
+const urls = alternates('home', Astro.site!);
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Knebel & Knebel',
+  url: Astro.site!.href,
+  inLanguage: ['pt-BR', 'en'],
+};
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -9,17 +18,21 @@ const site = 'https://knebel.inf.br';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Knebel &amp; Knebel</title>
     <Favicons />
-    <link rel="canonical" href={`${site}/pt/`} />
-    <link rel="alternate" hreflang="pt-BR" href={`${site}/pt/`} />
-    <link rel="alternate" hreflang="en" href={`${site}/en/`} />
-    <link rel="alternate" hreflang="x-default" href={`${site}/pt/`} />
+    <link rel="canonical" href={urls['x-default']} />
+    {Object.entries(urls).map(([hreflang, href]) => (
+      <link rel="alternate" hreflang={hreflang} href={href} />
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(website)} />
     <script is:inline>
       const lang = navigator.language.startsWith('pt') ? 'pt' : 'en';
-      window.location.replace('/' + lang + '/');
+      window.location.replace('/' + lang + '/' + location.search + location.hash);
     </script>
     <noscript>
       <meta http-equiv="refresh" content="0;url=/pt/" />
     </noscript>
   </head>
-  <body></body>
+  <body>
+    <a href="/pt/" hreflang="pt-BR">Português</a>
+    <a href="/en/" hreflang="en" lang="en">English</a>
+  </body>
 </html>
