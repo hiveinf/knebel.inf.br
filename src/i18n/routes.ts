@@ -4,9 +4,15 @@ export const locales = { pt: 'pt-BR', en: 'en' } as const;
 
 export const slugs = {
   home: { pt: '', en: '' },
+  software: { pt: 'software-sob-medida', en: 'custom-software' },
+  consulting: { pt: 'consultoria-em-ti', en: 'it-consulting' },
+  support: { pt: 'suporte-tecnico-remoto', en: 'remote-it-support' },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Page = keyof typeof slugs;
+export const pages = Object.keys(slugs) as Page[];
+export const services = pages.filter(page => page !== 'home');
+export type Service = (typeof services)[number];
 
 export function pagePath(page: Page, lang: Lang) {
   const slug = slugs[page][lang];

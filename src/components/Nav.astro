@@ -10,6 +10,7 @@ interface Props {
 }
 
 const { t, lang, page = 'home' } = Astro.props;
+const home = page === 'home' ? '' : pagePath('home', lang);
 ---
 
 <nav>
@@ -17,8 +18,8 @@ const { t, lang, page = 'home' } = Astro.props;
     <img src="/favicon.svg" width="44" height="36" alt="" />
     Knebel &amp; Knebel
   </a>
-  <a href="#servicos">{t.services}</a>
-  <a href="#duvidas">{t.faq}</a>
+  <a href={`${home}#servicos`}>{t.services}</a>
+  <a href={`${home}#duvidas`}>{t.faq}</a>
   <a href="#contato">{t.contact}</a>
   <div class="languages">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

@@ -1,0 +1,41 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<a href="#contato">
+  {label}
+  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M5 19 19 5M5 5h14v14" />
+  </svg>
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 1rem 1.6rem;
+    border-radius: 2rem;
+    gap: 1.2rem;
+    background: var(--blue);
+    color: white;
+    outline-color: var(--blue);
+  }
+
+  a:hover {
+    background: var(--ink);
+  }
+
+  @media (max-width: 48rem) {
+    a {
+      padding: 0.85rem 4vw;
+      gap: 0.6rem;
+    }
+  }
+</style>

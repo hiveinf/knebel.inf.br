@@ -19,18 +19,76 @@ export const en: UI = {
   },
   services: {
     heading: 'Services',
+    home: 'Home',
+    breadcrumb: 'Breadcrumb',
+    related: 'Other services',
+    firstEmail: 'What to include in your first email',
     items: {
       software: {
         title: 'Custom software',
         description: 'We build websites, apps and systems that fit the way your business works.',
+        detail: {
+          name: 'Custom software development',
+          heading: 'Custom',
+          emphasis: 'software',
+          intro: 'We build websites, apps and integrations that help your team track orders, organize tasks and avoid entering the same information in multiple systems.',
+          action: 'Discuss a project',
+          exampleTitle: 'Do you need to replace the whole system?',
+          example: [
+            'Imagine a repair shop that takes orders online. Someone copies the address, parts and due date from each order into the software that tracks repairs. If a customer reschedules, the team has to remember to change the date in both places.',
+            'If the existing software works well on the shop floor, we can look at connecting it to the website so orders go straight through. If nobody can see which repairs are waiting for parts, a custom dashboard might fill that gap.',
+            'For the first version, choose one frequent task and a simple way to measure it, such as the time it takes to turn an online order into a work order. That gives you a way to judge the result before expanding the project.',
+          ],
+          firstEmail: [
+            'Which task takes the most time, and who does it?',
+            'Which tools need to exchange information?',
+            'How would you know if the first version worked?',
+          ],
+        },
       },
       consulting: {
         title: 'IT consulting',
         description: 'We review your setup and help you choose the right tools.',
+        detail: {
+          name: 'IT consulting for businesses',
+          heading: 'IT',
+          emphasis: 'consulting',
+          intro: 'We help you compare software, estimate migration costs and decide which parts of your IT setup to keep or change.',
+          action: 'Talk through an IT decision',
+          exampleTitle: 'How do you compare two tools?',
+          example: [
+            'Consider a distributor tracking stock in spreadsheets. One inventory tool has a lower monthly fee. The other already works with the sales system. Which one will make Monday morning easier for the team?',
+            'We can follow a single order from the sale to the stock update. Along the way, we check what each tool automates, where someone still has to verify the figures and how to get the records back if you switch vendors.',
+            'To compare first-year costs, add up licenses, setup, data migration and training time. Include the cost of adapting your current tools as well. Trying a sample order can reveal differences that a feature list misses.',
+          ],
+          firstEmail: [
+            'What decision do you need to make, and by when?',
+            'What tools do you use today, and what must keep working?',
+            'Which budget, integration or training constraints matter most?',
+          ],
+        },
       },
       support: {
         title: 'Support and training',
         description: 'We fix technical issues and show your team how to use the software.',
+        detail: {
+          name: 'Remote IT support and training',
+          heading: 'Remote',
+          emphasis: 'IT support',
+          intro: 'We help individuals and teams troubleshoot computer problems and learn to use their software, with remote support in English or Portuguese.',
+          action: 'Ask for help',
+          exampleTitle: 'The export button is gone. What now?',
+          example: [
+            'Imagine you need to export a report after a software update and the button has disappeared. Before reinstalling the program, it helps to check whether the command moved, your permissions changed or others have the same problem.',
+            'We start with the last time the task worked and look at what changed. If you need help using a feature, we can walk you through the task and practice with an example you can repeat on your own.',
+            'When several people have the same question, a training session built around an everyday task can help the whole team follow the same steps, from selecting filters to checking the exported file.',
+          ],
+          firstEmail: [
+            'What software and device are you using?',
+            'What did you try to do, and what appeared on screen?',
+            'Do you need to fix an error or learn a task? Leave out passwords and personal details.',
+          ],
+        },
       },
     },
   },

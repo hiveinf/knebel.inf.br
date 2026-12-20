@@ -1,20 +1,27 @@
 ---
 import type { UI } from '../i18n/types';
+import type { Lang } from '../i18n';
+import { services, pagePath } from '../i18n/routes';
 
 interface Props {
+  lang: Lang;
   t: UI['services'];
 }
 
-const { t } = Astro.props;
+const { t, lang } = Astro.props;
 ---
 
 <section class="services" id="servicos" aria-label={t.heading}>
-  {Object.entries(t.items).map(([id, service]) => (
+  {services.map((id) => (
     <article>
       <img src={`/servicos/${id}.webp`} width="350" height="350" alt="" loading="lazy" />
       <div>
-        <h2>{service.title}</h2>
-        <p>{service.description}</p>
+        <h2>
+          <a href={pagePath(id, lang)}>
+            {t.items[id].title}<span aria-hidden="true">&nbsp;→</span>
+          </a>
+        </h2>
+        <p>{t.items[id].description}</p>
       </div>
     </article>
   ))}
@@ -45,6 +52,19 @@ const { t } = Astro.props;
     letter-spacing: -0.05em;
     line-height: 1.1;
     text-wrap: balance;
+  }
+
+  .services a {
+    text-decoration: none;
+  }
+
+  .services a span {
+    color: var(--blue);
+  }
+
+  .services a:hover, .services a:focus-visible {
+    color: var(--blue);
+    text-decoration: underline;
   }
 
   .services p {

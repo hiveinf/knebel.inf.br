@@ -1,72 +1,26 @@
 ---
+import Nav from '../components/Nav.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
 import Favicons from '../components/Favicons.astro';
 import '../styles/global.css';
 import { translations, type Lang } from '../i18n/index';
-import { alternates, locales, type Page } from '../i18n/routes';
+import { locales, type Page } from '../i18n/routes';
+import { pageMetadata } from '../lib/seo';
 
 interface Props {
   page?: Page;
   lang: Lang;
-  title?: string;
-  description: string;
 }
 
-const DEFAULT_TITLES: Record<Lang, string> = {
-  pt: 'Knebel & Knebel | Consultoria em TI e Desenvolvimento de Software',
-  en: 'Knebel & Knebel | IT Consulting and Software Development',
-};
-
-const { lang, page = 'home', title: titleProp, description } = Astro.props;
-const title = titleProp ?? DEFAULT_TITLES[lang];
-
-const site = Astro.site!.origin;
-const htmlLang = locales[lang];
-const urls = alternates(page, Astro.site!);
-const canonicalURL = urls[htmlLang];
-
-const organization = {
-  '@type': 'Organization',
-  '@id': `${site}/#organization`,
-  name: 'Knebel & Knebel',
-  legalName: 'Knebel & Knebel LTDA',
-  url: `${site}/`,
-  logo: `${site}/favicon.svg`,
-  image: `${site}/og-image.jpg`,
-  description,
-  taxID: '43.442.156/0001-35',
-  foundingDate: '2021-09-08',
-  email: translations[lang].contact.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Rua Sete de Setembro, 244',
-    addressLocality: 'Ijuí',
-    addressRegion: 'RS',
-    postalCode: '98700-000',
-    addressCountry: 'BR',
-  },
-  areaServed: 'Worldwide',
-  knowsLanguage: ['pt-BR', 'en'],
-};
-
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    organization,
-    {
-      '@type': 'WebPage',
-      '@id': canonicalURL,
-      url: canonicalURL,
-      name: title,
-      description,
-      inLanguage: htmlLang,
-      publisher: { '@id': organization['@id'] },
-    },
-  ],
-};
+const { lang, page = 'home' } = Astro.props;
+const t = translations[lang];
+const subject = page === 'home' ? undefined : t.services.items[page].detail.name;
+const { title, description, canonicalURL, urls, structuredData } = pageMetadata(page, lang, Astro.site!);
 ---
 
 <!doctype html>
-<html lang={htmlLang}>
+<html lang={locales[lang]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -84,7 +38,7 @@ const structuredData = {
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'pt' ? 'en_US' : 'pt_BR'} />
-    <meta property="og:image" content={`${site}/og-image.jpg`} />
+    <meta property="og:image" content={new URL('/og-image.jpg', Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
@@ -93,6 +47,13 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
   </head>
   <body>
-    <slot />
+    <a class="skip-link" href="#conteudo">{t.a11y.skipToContent}</a>
+    <Nav t={t.nav} lang={lang} page={page} />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer>
+      <Contact t={t.contact} subject={subject} />
+    </Footer>
   </body>
 </html>

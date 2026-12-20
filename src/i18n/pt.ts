@@ -19,18 +19,76 @@ export const pt: UI = {
   },
   services: {
     heading: 'Serviços',
+    home: 'Início',
+    breadcrumb: 'Caminho da página',
+    related: 'Outros serviços',
+    firstEmail: 'O que contar no primeiro e-mail',
     items: {
       software: {
         title: 'Software sob medida',
         description: 'Criamos sites, aplicativos e sistemas para a rotina do seu negócio.',
+        detail: {
+          name: 'Desenvolvimento de software sob medida',
+          heading: 'Software',
+          emphasis: 'sob medida',
+          intro: 'Criamos sites, aplicativos e integrações para que sua equipe acompanhe pedidos, organize tarefas e evite digitar a mesma informação em vários sistemas.',
+          action: 'Conversar sobre um projeto',
+          exampleTitle: 'Vale a pena trocar o sistema inteiro?',
+          example: [
+            'Imagine uma oficina que recebe pedidos pelo site. Uma pessoa copia o endereço, as peças e o prazo de cada pedido para o programa que organiza os reparos. Quando o cliente muda a data, a equipe precisa lembrar de atualizar os dois lugares.',
+            'Se o programa já funciona bem na bancada, podemos avaliar uma integração que leve os pedidos do site até ele. Se nenhuma ferramenta mostra quais reparos aguardam peças, um painel feito para a oficina pode resolver essa parte.',
+            'Para definir a primeira versão, escolha uma tarefa frequente e uma medida simples, como o tempo entre a entrada do pedido e a abertura da ordem de serviço. Assim você consegue avaliar o resultado antes de ampliar o projeto.',
+          ],
+          firstEmail: [
+            'Qual tarefa mais toma tempo e quem a executa?',
+            'Quais programas precisam trocar informações?',
+            'Como você saberia que a primeira versão funcionou?',
+          ],
+        },
       },
       consulting: {
         title: 'Consultoria em TI',
         description: 'Avaliamos sua estrutura e ajudamos a escolher as ferramentas certas.',
+        detail: {
+          name: 'Consultoria em TI para empresas',
+          heading: 'Consultoria',
+          emphasis: 'em TI',
+          intro: 'Ajudamos sua empresa a comparar ferramentas, avaliar custos de migração e decidir o que manter ou mudar na estrutura de TI.',
+          action: 'Discutir uma decisão de TI',
+          exampleTitle: 'Como comparar duas ferramentas?',
+          example: [
+            'Pense em uma distribuidora que controla o estoque em planilhas. Um programa novo custa menos por mês. O outro já conversa com o sistema de vendas. Qual dos dois vai dar menos trabalho na segunda-feira de manhã?',
+            'Podemos acompanhar o caminho de um pedido, da venda à baixa no estoque. Nesse percurso, avaliamos o que cada opção automatiza, onde alguém ainda precisa conferir dados e como recuperar o histórico se a empresa mudar de fornecedor.',
+            'Para comparar o primeiro ano, some licenças, implantação, migração e horas de treinamento. Inclua também a alternativa de ajustar a ferramenta atual. Um teste com um pedido fictício pode revelar diferenças que a lista de funcionalidades esconde.',
+          ],
+          firstEmail: [
+            'Qual decisão precisa tomar e até quando?',
+            'Quais ferramentas a equipe já usa e o que deve continuar funcionando?',
+            'Que restrições de orçamento, integração ou treinamento pesam na escolha?',
+          ],
+        },
       },
       support: {
         title: 'Suporte e treinamento',
         description: 'Resolvemos problemas técnicos e ensinamos sua equipe a usar os programas.',
+        detail: {
+          name: 'Suporte técnico remoto e treinamento',
+          heading: 'Suporte técnico',
+          emphasis: 'remoto',
+          intro: 'Ajudamos pessoas e equipes a resolver problemas no computador e a aprender a usar seus programas, com atendimento remoto em português ou inglês.',
+          action: 'Pedir ajuda',
+          exampleTitle: 'O botão de exportar sumiu. E agora?',
+          example: [
+            'Imagine que, depois de uma atualização, você precisa exportar um relatório e o botão sumiu. Antes de reinstalar o programa, vale descobrir se o comando mudou de menu, se a permissão de acesso mudou ou se a falha também ocorre com outras pessoas.',
+            'No suporte, partimos da última vez em que a tarefa funcionou e examinamos o que mudou. Se a dificuldade for de uso, podemos orientar você durante a tarefa e praticar com um exemplo que possa repetir depois.',
+            'Quando várias pessoas têm a mesma dúvida, um treinamento com a rotina da equipe ajuda todos a seguir os mesmos passos, da escolha dos filtros à conferência do arquivo exportado.',
+          ],
+          firstEmail: [
+            'Em qual programa e dispositivo você está trabalhando?',
+            'O que tentou fazer e o que apareceu na tela?',
+            'Você precisa resolver um erro ou aprender uma tarefa? Omita senhas e dados pessoais.',
+          ],
+        },
       },
     },
   },
