@@ -1,5 +1,13 @@
-import { statSync } from 'node:fs';
+import { globSync, statSync } from 'node:fs';
 import { test, expect } from './site.mjs';
+
+test('o build gera apenas os dois arquivos WOFF2 latinos usados na tipografia', () => {
+  const fonts = globSync('_astro/*.{woff,woff2}', { cwd: 'dist' }).sort();
+  expect(fonts).toHaveLength(2);
+  expect(fonts.every(file => file.endsWith('.woff2'))).toBe(true);
+  expect(fonts.some(file => file.includes('dm-sans-latin-wght-normal'))).toBe(true);
+  expect(fonts.some(file => file.includes('newsreader-latin-400-italic'))).toBe(true);
+});
 
 test('a abertura antecipa as duas fontes locais, sem duplicar downloads nem ultrapassar 64 KiB', async ({ page }) => {
   const requests = [];
@@ -60,6 +68,37 @@ test('as gravuras usam miniaturas na capa e no detalhe para telas pequenas', asy
         return el.currentSrc;
       });
       expect(statSync('dist' + new URL(url).pathname).size).toBeLessThan(8000);
+    }
+  }
+});
+
+test('as páginas principais mantêm CLS <= 0,05 e LCP dentro do orçamento em laboratório', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'PerformanceObserver de CLS e LCP é específico do Chromium');
+  await page.addInitScript(() => {
+    window.__vitals = { cls: 0, lcp: 0 };
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) window.__vitals.cls += entry.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver(list => {
+      const last = list.getEntries().at(-1);
+      if (last) window.__vitals.lcp = last.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
+
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/pt/', '/en/', '/pt/software-sob-medida/', '/pt/calculadora-de-automacao/']) {
+      await page.goto(path, { waitUntil: 'load' });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
+      });
+      await expect.poll(() => page.evaluate(() => window.__vitals.lcp), { message: `${path} (${width}px) LCP` }).toBeGreaterThan(0);
+      const vitals = await page.evaluate(() => window.__vitals);
+      expect.soft(vitals.cls, `${path} (${width}px) CLS`).toBeLessThanOrEqual(0.05);
+      expect.soft(vitals.lcp, `${path} (${width}px) LCP`).toBeLessThanOrEqual(2500);
     }
   }
 });

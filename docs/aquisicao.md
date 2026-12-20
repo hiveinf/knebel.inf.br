@@ -10,77 +10,33 @@ serviço. Acompanhar também quantos viram propostas e contratos. O site pode co
 a receber tráfego e pedidos com a coleta do GA4 desligada. Nesse período, usar o
 Search Console, quando houver acesso, e os totais do atendimento.
 
-## Ponto de partida
+## Linha de base publicada (20/12/2026)
 
-Em 12/12/2026, as duas páginas de idioma estavam no sitemap e respondiam em HTTPS.
-Os três serviços dividiam a mesma URL em cada idioma. A raiz descartava a campanha e
-a âncora na troca de idioma. O site publicado não carregava a tag do GA4. Não há
-linha de base confirmada de buscas, sessões ou contatos neste repositório.
+Em 20/12/2026, a pilha inicial de aquisição (`#4` a `#27`), a revisão visual
+(`#28`), o ajuste do seletor de idioma (`#29`) e a correção de inicialização do
+GA4 (`#30`) foram integrados em `main` e publicados no GitHub Pages em Astro 7.5.1.
 
-A consulta ao domínio antes da integração encontrou o sitemap anterior, a página
-de erro antiga e as oito novas rotas ainda ausentes. O endereço HTTP sem `www`
-respondeu 200. A ação pendente na infraestrutura está no passo 2 abaixo. O
-`robots.txt` servido pelo proxy permitia acesso de Googlebot e Bingbot aos destinos
-testados. Isso não confirma indexação nem acesso à propriedade do Search Console.
-
-### O que pode ser usado antes do lançamento
-
-| Frente | Evidência em 12/12/2026 | Critério para avançar |
+| Frente | Estado confirmado em 20/12/2026 | Conferência |
 | --- | --- | --- |
-| Divulgação | O filtro do kit confirmou `/pt/` e `/en/`. Os oito destinos internos responderam 404. | Distribuir somente links do [pacote de destinos publicados](#kit-de-divulgação-em-português-e-inglês). Regenerar o pacote quando o site mudar. |
-| Atendimento | A equipe pode contar pedidos recebidos por e-mail sem depender de cookies. | Registrar o mês de entrada e atualizar a mesma oportunidade quando virar proposta ou contrato. |
-| Busca | O sitemap público ainda lista duas páginas. O build inclui dez páginas de conteúdo. | Após publicar, validar o sitemap e conferir as páginas no Search Console com acesso à propriedade. |
-| HTTPS | As entradas HTTP sem `www` ainda respondem 200. | Aplicar a [regra proposta](https.md) na zona autorizada e obter 12 verificações sem divergência. |
-| GA4 | A variável do repositório está ausente. A suíte usa uma tag simulada fora de `dist/`. | Confirmar o fluxo e a configuração de privacidade na conta da empresa antes de fornecer o ID ao workflow. |
+| Rotas e SEO | Páginas bilíngues de capa, serviços, calculadora e 404 no ar, com sitemap, canônicas, alternates, ícones da marca e cartões sociais 1200x630. | `npm run verificar:publicacao` (44/44 sem divergência). |
+| HTTPS | Regra 301 ativa no Cloudflare para HTTP (com e sem `www`) preservando caminho e parâmetros UTM. | `npm run verificar:https` (12/12 sem divergência). |
+| Cabeçalhos e cache | Regras propostas de HSTS, CSP, cache imutável de `/_astro/` e alinhamento do Cloudflare Web Analytics documentadas em [cloudflare.md](cloudflare.md). | `npm run verificar:cabecalhos`. |
+| Search Console | Sitemap `https://knebel.inf.br/sitemap.xml` enviado e URLs em PT e EN submetidas para indexação. | Conferir cobertura e consultas no Search Console. |
+| GA4 | Fluxo `G-8KXVV0JP79` ativo sob consentimento prévio, `page_view` único com URL canônica, eventos automáticos e coleta de dados fornecidos pelo usuário desligados, Google Signals bloqueado, descarte de e-mails ativo e `email_click` marcado como evento principal. | Conferir Tempo real e [analytics.md](analytics.md). |
+| Atendimento | A equipe pode contar pedidos recebidos por e-mail sem depender de cookies. | Registrar o mês de entrada e atualizar quando virar proposta ou contrato. |
 
-## Ordem das entregas
+## Histórico da pilha inicial integrada
 
-Revisar e integrar na ordem da tabela. A primeira base é `main`. Cada PR seguinte
-aponta para a branch imediatamente anterior. A documentação pode ser consultada
-antes de integrar o código.
+As camadas `#4` a `#30` foram integradas em `main` na ordem abaixo. Novas
+entregas continuam usando `npm run check`, `npm run build` e `npm test` em cada PR.
 
-| PR | Entrega | Como conferir |
+| PR | Entrega | O que validou |
 | --- | --- | --- |
-| [#4](https://github.com/hiveinf/knebel.inf.br/pull/4) | SEO técnico | Abrir a raiz com UTM e âncora. Conferir a URL final, as canônicas, os pares de idioma e o sitemap. |
-| [#5](https://github.com/hiveinf/knebel.inf.br/pull/5) | Serviços | Encontrar cada oferta na capa, trocar de idioma no mesmo serviço e chegar ao contato mesmo sem JavaScript do site. |
-| [#6](https://github.com/hiveinf/knebel.inf.br/pull/6) | GA4 opcional | Publicar com a variável ausente. Testar em separado a recusa, o aceite e a revogação com a tag simulada. |
-| [#8](https://github.com/hiveinf/knebel.inf.br/pull/8) | Instruções | Consultar [AGENTS.md](../AGENTS.md) para comandos, critérios de revisão e convenções do projeto. |
-| [#9](https://github.com/hiveinf/knebel.inf.br/pull/9) | Imagens responsivas | Em largura de 390 px, verificar uma única requisição da paisagem e o texto acima da imagem. |
-| [#10](https://github.com/hiveinf/knebel.inf.br/pull/10) | Calculadora | Conferir o exemplo de 20 horas por mês e 240 por ano. Testar também uma tarefa que leve mais tempo após a mudança. |
-| [#11](https://github.com/hiveinf/knebel.inf.br/pull/11) | Webmail | Copiar o endereço e as perguntas do serviço. Se a cópia for bloqueada, conferir a seleção manual. |
-| [#12](https://github.com/hiveinf/knebel.inf.br/pull/12) | Compartilhamento | Conferir uma prévia da raiz e das rotas internas. Verificar idioma, imagem, alternativa textual e destino. |
-| [#13](https://github.com/hiveinf/knebel.inf.br/pull/13) | Recuperação de acessos | Abrir uma URL inexistente, conferir o status 404 e navegar diretamente a um serviço nos dois idiomas. |
-| [#14](https://github.com/hiveinf/knebel.inf.br/pull/14) | Campanhas | Gerar um link, comparar a rota com o destino e conferir a atribuição após o aceite em ambiente de teste. |
-| [#15](https://github.com/hiveinf/knebel.inf.br/pull/15) | Verificação do domínio | Comparar o site público com o build da revisão implantada e investigar cada diferença. |
-| [#16](https://github.com/hiveinf/knebel.inf.br/pull/16) | Tipos e acessibilidade | Rodar `npm run check` e `npm test`. Testar também por teclado, com leitor de tela e em um celular real. |
-| [#17](https://github.com/hiveinf/knebel.inf.br/pull/17) | Lançamento | Conferir responsáveis, definição de contato qualificado, hipóteses de busca e revisões em 30, 60 e 90 dias. |
-| [#18](https://github.com/hiveinf/knebel.inf.br/pull/18) | E-mail sem decodificação | Bloquear o script de proteção de e-mail e verificar se os três endereços continuam legíveis nos dois idiomas. |
-| [#19](https://github.com/hiveinf/knebel.inf.br/pull/19) | Vencimento da autorização | Simular uma aba suspensa, avançar o relógio e conferir que o próximo clique não gera evento. Sem ID, conferir também os arquivos JavaScript. |
-| [#20](https://github.com/hiveinf/knebel.inf.br/pull/20) | Marca | Conferir os três PNGs quadrados e as referências à empresa e ao site no JSON-LD. |
-| [#21](https://github.com/hiveinf/knebel.inf.br/pull/21) | HTTPS | Rodar `npm run verificar:https` antes e depois da mudança no proxy. O PR não altera a zona. |
-| [#22](https://github.com/hiveinf/knebel.inf.br/pull/22) | Kit de divulgação | Extrair o ZIP, mudar de canal, copiar o texto e conferir a leitura do QR. Verificar as exclusões do modo `--publicados`. |
-| [#23](https://github.com/hiveinf/knebel.inf.br/pull/23) | Fontes | Conferir a abertura sem cache. As duas fontes locais devem carregar uma vez cada e somar até 64 KiB. |
-| [#24](https://github.com/hiveinf/knebel.inf.br/pull/24) | Arquivos publicados | Simular um módulo ausente, CSS antigo e fontes com tipo incorreto. Confirmar que o verificador identifica as diferenças. |
-| [#25](https://github.com/hiveinf/knebel.inf.br/pull/25) | Revisão do plano | Conferir os critérios de lançamento e separar os registros de pedidos, busca e sessões. |
-
-O [#26](https://github.com/hiveinf/knebel.inf.br/pull/26) atualiza Astro, Vite e
-Sharp. Ao avaliar essa mudança, usar Node 24 e uma instalação limpa. Conferir `npm audit`,
-imagens, sitemap, comportamento da calculadora e os três cenários do Analytics.
-Regerar o build de referência para a conferência de publicação, pois os nomes dos
-arquivos compilados podem mudar.
-
-Na revisão de acessibilidade seguinte, aumentar a fonte padrão do navegador
-de 16 para 32 px em uma tela de 320 px. Testar em português e em inglês.
-O seletor de idioma, o endereço de e-mail e a página 404 devem continuar
-legíveis sem rolagem horizontal. Com a tag simulada, verificar também se as
-duas escolhas de privacidade ficam acessíveis e se é possível revogar a autorização.
-
-Antes de integrar cada sucessor, conferir a base, os commits do diff e o CI.
-Se o projeto usar squash, reaplicar os commits exclusivos das camadas seguintes
-na nova base e preservar personalizações locais. Cada integração em `main` publica
-uma versão independente no Pages. Esperar a publicação antes de divulgar uma rota
-nova. Se um destino falhar, suspender a ação ligada a ele e voltar à última revisão
-funcional pelo fluxo de PRs. A coleta tem [reversão própria](analytics.md#5-verificar-e-acompanhar).
+| [#4](https://github.com/hiveinf/knebel.inf.br/pull/4) a [#6](https://github.com/hiveinf/knebel.inf.br/pull/6) | SEO técnico, páginas de serviços e GA4 com consentimento | Canônicas, pares de idioma, sitemap, páginas bilíngues de serviço e tag opcional sob aceite. |
+| [#8](https://github.com/hiveinf/knebel.inf.br/pull/8) a [#13](https://github.com/hiveinf/knebel.inf.br/pull/13) | Instruções, imagens responsivas, calculadora, webmail, cartões e 404 | `AGENTS.md`, miniaturas WebP, calculadora de automação, cópia de e-mail/perguntas, cartões 1200x630 e recuperação 404. |
+| [#14](https://github.com/hiveinf/knebel.inf.br/pull/14) a [#19](https://github.com/hiveinf/knebel.inf.br/pull/19) | Campanhas, verificação de publicação, axe, plano, fallback do proxy e expiração do GA4 | Vocabulário fechado de UTMs, verificador somente leitura, acessibilidade no CI e e-mail legível sem decodificador. |
+| [#20](https://github.com/hiveinf/knebel.inf.br/pull/20) a [#25](https://github.com/hiveinf/knebel.inf.br/pull/25) | Marca na busca, HTTPS, kit de divulgação, fontes da abertura e verificação de assets | PNGs da marca, regra de HTTPS, ZIP bilíngue com QR, fontes abaixo de 64 KiB e conferência de `/_astro/`. |
+| [#26](https://github.com/hiveinf/knebel.inf.br/pull/26) a [#30](https://github.com/hiveinf/knebel.inf.br/pull/30) | Astro 7, zoom de texto a 200%, rodapé/ilustração, seletor PT/EN e `page_view` único do GA4 | `npm audit` zerado, zero rolagem horizontal com texto a 200%, alinhamento simétrico do seletor de idioma e `gtag('set')` antes de `gtag('js')`. |
 
 ## O que a pessoa procura
 
