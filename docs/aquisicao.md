@@ -61,6 +61,13 @@ antes de integrar o código.
 | [#22](https://github.com/hiveinf/knebel.inf.br/pull/22) | Kit de divulgação | Extrair o ZIP, mudar de canal, copiar o texto e conferir a leitura do QR. Verificar as exclusões do modo `--publicados`. |
 | [#23](https://github.com/hiveinf/knebel.inf.br/pull/23) | Fontes | Conferir a abertura sem cache. As duas fontes locais devem carregar uma vez cada e somar até 64 KiB. |
 | [#24](https://github.com/hiveinf/knebel.inf.br/pull/24) | Arquivos publicados | Simular um módulo ausente, CSS antigo e fontes com tipo incorreto. Confirmar que o verificador identifica as diferenças. |
+| [#25](https://github.com/hiveinf/knebel.inf.br/pull/25) | Revisão do plano | Conferir os critérios de lançamento e separar os registros de pedidos, busca e sessões. |
+
+A atualização do Astro, do Vite e do Sharp é uma camada posterior, com revisão
+separada. Ao avaliá-la, usar Node 24 e uma instalação limpa. Conferir `npm audit`,
+imagens, sitemap, comportamento da calculadora e os três cenários do Analytics.
+Regerar o build de referência para a conferência de publicação, pois os nomes dos
+arquivos compilados podem mudar.
 
 Antes de integrar cada sucessor, conferir a base, os commits do diff e o CI.
 Se o projeto usar squash, reaplicar os commits exclusivos das camadas seguintes
