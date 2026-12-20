@@ -63,3 +63,16 @@ referenciado no HTML publicado, sem executar scripts nem seguir redirecionamento
    - Rode `npm run verificar:cabecalhos` e `npm run verificar:publicacao`.
    - Em caso de bloqueio inesperado de recurso, desative apenas a regra nova no
      painel do Cloudflare (ou remova-a pelo ID) e repita a conferência.
+
+## Revisão de bots de busca por IA no `robots.txt`
+
+O Cloudflare gerencia um bloco de regras em `https://knebel.inf.br/robots.txt`
+que sinaliza `Content-Signal: search=yes,ai-train=no,use=reference` e bloqueia
+crawlers de treinamento (`GPTBot`, `ClaudeBot`, `Google-Extended`, entre outros).
+
+- O site agora publica `/llms.txt` com um índice enxuto e sempre sincronizado
+  das páginas bilíngues, serviços, ferramentas interativas e contatos oficiais.
+- Em **AI Crawl Control / Bots** no painel do Cloudflare, vale manter bots de
+  treinamento bloqueados e conferir periodicamente se bots voltados a busca e
+  citação (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`) permanecem
+  liberados para citar `knebel.inf.br` em respostas de pesquisa.

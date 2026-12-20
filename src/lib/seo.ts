@@ -1,6 +1,6 @@
 import { socialImage } from './share';
 import { translations, type Lang } from '../i18n';
-import { alternates, isService, locales, pagePath, type Page } from '../i18n/routes';
+import { alternates, isService, locales, pagePath, services, type Page } from '../i18n/routes';
 
 const DEFAULT_TITLES: Record<Lang, string> = {
   pt: 'Knebel & Knebel | Consultoria em TI e Desenvolvimento de Software',
@@ -46,6 +46,29 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     taxID: '43.442.156/0001-35',
     foundingDate: '2021-09-08',
     email: t.contact.email,
+    founder: [
+      { '@type': 'Person', name: 'Francisco Knebel', url: 'https://franciscoknebel.com' },
+      { '@type': 'Person', name: 'Norberto Knebel', url: 'https://norberto.knebel.inf.br' },
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: t.contact.email,
+      contactType: 'customer service',
+      availableLanguage: website.inLanguage,
+    },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: t.services.heading,
+      itemListElement: services.map(id => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          '@id': `${new URL(pagePath(id, lang), base).href}#service`,
+          name: t.services.items[id].detail.name,
+          url: new URL(pagePath(id, lang), base).href,
+        },
+      })),
+    },
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Rua Sete de Setembro, 244',
@@ -59,6 +82,7 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   };
 
   const provider = { '@id': organization['@id'] };
+  const isTool = page === 'calculator' || page === 'comparator';
   const webPage = {
     '@type': 'WebPage',
     '@id': canonicalURL,
@@ -69,10 +93,33 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     isPartOf: { '@id': website['@id'] },
     publisher: provider,
     image: image.url,
-    mainEntity: service ? { '@id': `${canonicalURL}#service` } : page === 'home' ? provider : undefined,
+    mainEntity: service
+      ? { '@id': `${canonicalURL}#service` }
+      : isTool
+        ? { '@id': `${canonicalURL}#app` }
+        : page === 'home'
+          ? provider
+          : undefined,
   };
 
   const graph: object[] = [organization, webPage];
+  if (page === 'home') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalURL}#faq`,
+      url: canonicalURL,
+      inLanguage: locales[lang],
+      isPartOf: { '@id': website['@id'] },
+      mainEntity: t.faq.items.map(item => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.paragraphs.join(' '),
+        },
+      })),
+    });
+  }
   if (service) {
     graph.push({
       '@type': 'Service',
@@ -82,6 +129,20 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
       description,
       provider,
       areaServed: organization.areaServed,
+    });
+  }
+  if (isTool && detail) {
+    graph.push({
+      '@type': 'WebApplication',
+      '@id': `${canonicalURL}#app`,
+      name: detail.name,
+      url: canonicalURL,
+      description,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      inLanguage: locales[lang],
+      provider,
     });
   }
   if (detail) {

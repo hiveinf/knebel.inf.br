@@ -109,3 +109,49 @@ test('sitemap, canonical, alternates e seletor de idioma concordam em todas as p
   expect(titles.size).toBe(files.length);
   expect(descriptions.size).toBe(files.length);
 });
+
+test('emite FAQPage na capa, WebApplication nas ferramentas, manifesto e llms.txt sincronizados', async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('dist/site.webmanifest', 'utf8'));
+  expect(manifest).toMatchObject({ name: 'Knebel & Knebel', start_url: '/', theme_color: '#fff7e8' });
+  expect(manifest.icons.map(icon => icon.src)).toEqual(['/marca/180.png', '/marca/512.png']);
+
+  const llms = readFileSync('dist/llms.txt', 'utf8');
+  const files = globSync('*/**/index.html', { cwd: 'dist' });
+  for (const file of files) {
+    const url = new URL(file.replace(/index\.html$/, ''), origin).href;
+    expect(llms).toContain(url);
+  }
+  expect(llms).toContain('contato@knebel.inf.br');
+  expect(llms).toContain('contact@knebel.inf.br');
+
+  for (const path of ['/pt/', '/en/']) {
+    await page.goto(path);
+    await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/site.webmanifest');
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+    const org = graph.find(node => node['@type'] === 'Organization');
+    expect(org.founder.map(person => person.name)).toEqual(['Francisco Knebel', 'Norberto Knebel']);
+    expect(org.contactPoint).toMatchObject({ '@type': 'ContactPoint', contactType: 'customer service' });
+    expect(org.hasOfferCatalog.itemListElement).toHaveLength(3);
+    const faq = graph.find(node => node['@type'] === 'FAQPage');
+    expect(faq.mainEntity).toHaveLength(4);
+  }
+
+  for (const path of [
+    '/pt/calculadora-de-automacao/',
+    '/en/automation-time-savings-calculator/',
+    '/pt/comparador-de-ferramentas/',
+    '/en/software-migration-cost-calculator/',
+  ]) {
+    await page.goto(path);
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+    const app = graph.find(node => node['@type'] === 'WebApplication');
+    expect(app).toMatchObject({
+      '@type': 'WebApplication',
+      applicationCategory: 'BusinessApplication',
+      isAccessibleForFree: true,
+      url: origin + path,
+    });
+    const webPage = graph.find(node => node['@type'] === 'WebPage');
+    expect(webPage.mainEntity).toEqual({ '@id': origin + path + '#app' });
+  }
+});

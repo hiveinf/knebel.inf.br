@@ -8,6 +8,7 @@ export function metadata(html) {
     if (node.tagName === 'html') fields.lang = attrs.lang;
     if (node.tagName === 'title') fields.title = node.childNodes[0]?.value;
     if (node.tagName === 'link' && attrs.rel === 'canonical') fields.canonical = attrs.href;
+    if (node.tagName === 'link' && attrs.rel === 'manifest') fields.manifest = attrs.href;
     if (node.tagName === 'link' && attrs.rel === 'alternate') fields.alternate.push(attrs.hreflang + '=' + attrs.href);
     if (node.tagName === 'link' && ['icon', 'apple-touch-icon'].includes(attrs.rel)) {
       fields.icons.push([attrs.rel, attrs.href, attrs.type, attrs.sizes]);
