@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node tests/build.mjs && playwright test"
+    "test": "node tests/build.mjs && playwright test",
+    "campanha": "node scripts/campanha.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
