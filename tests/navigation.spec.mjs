@@ -63,3 +63,42 @@ test('todos os links internos, recursos e destinos de acessibilidade existem no 
     expect(errors, directory).toEqual([]);
   }
 });
+
+test('o seletor de idioma mantém espaçamento e alinhamento consistentes entre PT e EN', async ({ page }) => {
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    const measurements = [];
+    for (const path of ['/pt/', '/en/', '/pt/software-sob-medida/', '/en/custom-software/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.locator('nav .languages').evaluate(box => {
+        const icon = box.querySelector('svg').getBoundingClientRect();
+        const items = [...box.querySelectorAll('span, a')];
+        const [pt, en] = items.map(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return { box: el.getBoundingClientRect(), text: range.getBoundingClientRect() };
+        });
+        const link = box.querySelector('a').getBoundingClientRect();
+        return {
+          iconToPt: pt.text.left - icon.right,
+          ptToEn: en.text.left - pt.text.right,
+          ptWidth: pt.box.width,
+          enWidth: en.box.width,
+          linkWidth: link.width,
+          linkHeight: link.height,
+        };
+      });
+      expect(metrics.linkWidth, `${path} (${width}px)`).toBeGreaterThanOrEqual(24);
+      expect(metrics.linkHeight, `${path} (${width}px)`).toBeGreaterThanOrEqual(44);
+      measurements.push({ path, ...metrics });
+    }
+    const [baseline, ...rest] = measurements;
+    for (const current of rest) {
+      expect(Math.abs(current.iconToPt - baseline.iconToPt), `${current.path} (${width}px)`).toBeLessThanOrEqual(1);
+      expect(Math.abs(current.ptToEn - baseline.ptToEn), `${current.path} (${width}px)`).toBeLessThanOrEqual(1);
+      expect(Math.abs(current.ptWidth - baseline.ptWidth), `${current.path} (${width}px)`).toBeLessThanOrEqual(1);
+      expect(Math.abs(current.enWidth - baseline.enWidth), `${current.path} (${width}px)`).toBeLessThanOrEqual(1);
+    }
+  }
+});
