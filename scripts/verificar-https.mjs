@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import config from '../astro.config.mjs';
+import { withResponse } from './http.mjs';
 
 const site = new URL(config.site);
 const paths = [
@@ -20,20 +21,20 @@ export async function checkHttps({ request = fetch } = {}) {
     for (const url of [canonical, http, www, both]) {
       checked++;
       try {
-        const response = await request(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
-        await response.body?.cancel();
-        if (url === canonical) {
-          if (response.status !== 200) throw new Error(`HTTP ${response.status}, esperado 200`);
-          continue;
-        }
-        if (![301, 308].includes(response.status)) throw new Error(`HTTP ${response.status}, esperado 301 ou 308`);
-        const location = response.headers.get('location');
-        if (!location) throw new Error('redirecionamento sem Location');
-        const next = new URL(location, url).href;
-        // The double alias can normalize host and protocol separately, in either order.
-        if (next !== canonical && !(url === both && [http, www].includes(next))) {
-          throw new Error('destino diferente da URL HTTPS canônica com o caminho e a campanha originais');
-        }
+        await withResponse(request, url, ({ status, headers }) => {
+          if (url === canonical) {
+            if (status !== 200) throw new Error(`HTTP ${status}, esperado 200`);
+            return;
+          }
+          if (![301, 308].includes(status)) throw new Error(`HTTP ${status}, esperado 301 ou 308`);
+          const location = headers.get('location');
+          if (!location) throw new Error('redirecionamento sem Location');
+          const next = new URL(location, url).href;
+          // The double alias can normalize host and protocol separately, in either order.
+          if (next !== canonical && !(url === both && [http, www].includes(next))) {
+            throw new Error('destino diferente da URL HTTPS canônica com o caminho e a campanha originais');
+          }
+        });
       } catch (error) {
         errors.push(`${url} - ${error.message}`);
       }
