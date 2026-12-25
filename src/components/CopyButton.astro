@@ -12,7 +12,7 @@ const { target, t } = Astro.props;
 <div class="copy">
   <button
     type="button" hidden
-    data-copy={target}
+    data-copy={'copy-' + target}
     data-success={t[target].success}
     data-manual={t.manual}
   >
@@ -26,29 +26,30 @@ const { target, t } = Astro.props;
 </div>
 
 <script>
+  import { bindCopy } from '../scripts/copy';
+
   // Wait for deferred scripts, including the CDN's email decoder.
   document.addEventListener('DOMContentLoaded', () => {
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
-      const kind = button.dataset.copy!;
-      const target = document.getElementById('copy-' + kind)!;
-      const status = button.nextElementSibling!;
-      const text = kind === 'email'
-        ? target.textContent!.trim()
-        : Array.from(target.querySelectorAll('li'), li => li.textContent!.trim()).join('\n');
-      if (!text || (kind === 'email' && !/^[^\s@]+@knebel\.inf\.br$/.test(text))) continue;
-
-      button.hidden = false;
-      button.onclick = async () => {
-        status.textContent = '';
-        try {
-          await navigator.clipboard.writeText(text);
-          status.textContent = button.dataset.success!;
-          if (kind === 'email') document.dispatchEvent(new Event('email-copied'));
-        } catch {
-          window.getSelection()?.selectAllChildren(target);
-          status.textContent = button.dataset.manual!;
+      const target = document.getElementById(button.dataset.copy!)!;
+      const isEmail = target.id === 'copy-email';
+      function readText() {
+        if (target.id === 'copy-questions') {
+          return Array.from(target.querySelectorAll('li'), li => li.textContent!.trim()).join('\n');
         }
-      };
+        const text = target.textContent!.trim();
+        return isEmail && !/^[^\s@]+@knebel\.inf\.br$/.test(text) ? '' : text;
+      }
+
+      if (!button.form && !readText()) continue;
+      bindCopy({
+        button,
+        target,
+        status: button.parentElement!.querySelector('[role="status"]')!,
+        readText,
+        onCopied: isEmail ? () => document.dispatchEvent(new Event('email-copied')) : undefined,
+      });
+      button.hidden = false;
     }
   });
 </script>

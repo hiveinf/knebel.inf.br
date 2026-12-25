@@ -3,18 +3,24 @@ import { test, expect } from './site.mjs';
 const pt = '/pt/suporte-tecnico-remoto/';
 const en = '/en/remote-it-support/';
 
-async function fakeClipboard(page, deny = false) {
-  await page.addInitScript(blocked => {
+async function fakeClipboard(page, permission = 'granted') {
+  await page.addInitScript(permission => {
     window.copies = [];
+    window.pendingCopies = [];
     Object.defineProperty(navigator, 'clipboard', {
       value: {
         writeText: async text => {
-          if (blocked) throw new Error('blocked');
+          if (permission === 'denied') throw new Error('blocked');
+          if (permission === 'pending') {
+            const request = Promise.withResolvers();
+            window.pendingCopies.push(request);
+            await request.promise;
+          }
           window.copies.push(text);
         },
       },
     });
-  }, deny);
+  }, permission);
 }
 
 test.describe('sem JavaScript', () => {
@@ -101,7 +107,7 @@ test('bloqueia cópia e envio quando detecta senha, CPF válido ou cartão, sem 
 });
 
 test('seleciona o relato manualmente quando a área de transferência é bloqueada', async ({ page }) => {
-  await fakeClipboard(page, true);
+  await fakeClipboard(page, 'denied');
   await page.goto(pt);
   const section = page.locator('#support-triage');
   await section.locator('#triage-tool').fill('Firefox no macOS');
@@ -110,10 +116,67 @@ test('seleciona o relato manualmente quando a área de transferência é bloquea
   expect(await page.evaluate(() => window.getSelection().toString())).toContain('Firefox no macOS');
 });
 
+const initialTool = 'Firefox no macOS';
+for (const [change, edits, enabled] of [
+  ['limpar os campos', [], false],
+  ['editar o relato', ['LibreOffice'], true],
+  ['incluir dados sensíveis', ['senha: exemplo'], false],
+  ['voltar ao texto inicial', ['LibreOffice', initialTool], true],
+]) {
+  for (const [reply, method] of [['a recusa', 'reject'], ['o aceite', 'resolve']]) {
+    test(`ignora ${reply} da cópia após ${change}`, async ({ page }) => {
+      await fakeClipboard(page, 'pending');
+      await page.goto(pt);
+      const section = page.locator('#support-triage');
+      const tool = section.getByLabel('Programa e dispositivo');
+      const copy = section.getByRole('button', { name: 'Copiar relato' });
+      await tool.fill(initialTool);
+      await copy.click();
+      if (!edits.length) await section.getByRole('button', { name: 'Limpar campos' }).click();
+      for (const edit of edits) await tool.fill(edit);
+      await page.evaluate(method => window.pendingCopies[0][method](), method);
+
+      await expect(copy).toBeEnabled({ enabled });
+      expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
+      await expect(section.getByRole('status')).toBeEmpty();
+    });
+  }
+}
+
+test('só a última tentativa de copiar o mesmo relato pode anunciar o resultado', async ({ page }) => {
+  await fakeClipboard(page, 'pending');
+  await page.goto(pt);
+  const section = page.locator('#support-triage');
+  const copy = section.getByRole('button', { name: 'Copiar relato' });
+  await section.getByLabel('Programa e dispositivo').fill(initialTool);
+  await copy.click();
+  await copy.click();
+  await page.evaluate(() => window.pendingCopies[0].reject());
+  await expect(section.getByRole('status')).toBeEmpty();
+  expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
+  await page.evaluate(() => window.pendingCopies[1].resolve());
+  await expect(section.getByRole('status')).toHaveText('Relato copiado.');
+});
+
+test('uma recusa tardia do relato preserva a seleção manual das perguntas', async ({ page }) => {
+  await fakeClipboard(page, 'pending');
+  await page.goto(en);
+  const section = page.locator('#support-triage');
+  await section.getByLabel('Software and device').fill('Firefox');
+  await section.getByRole('button', { name: 'Copy summary' }).click();
+  await page.getByRole('button', { name: 'Copy questions' }).click();
+  await page.evaluate(() => window.pendingCopies[1].reject());
+  await expect(page.locator('.guide').getByRole('status')).toContainText('Use the Copy action');
+  await page.evaluate(() => window.pendingCopies[0].reject());
+  const questions = await page.locator('#copy-questions li').allTextContents();
+  expect(await page.evaluate(() => window.getSelection().toString())).toBe(questions.join('\n'));
+  await expect(section.getByRole('status')).toBeEmpty();
+});
+
 test.describe('com GA4 configurado', () => {
   test.use({ directory: '.astro/test-ga4' });
 
-  test('nunca envia os textos digitados na triagem para o dataLayer', async ({ page }) => {
+  test('copiar o relato não registra email_copy nem o texto digitado no dataLayer', async ({ page }) => {
     await fakeClipboard(page);
     await page.route('https://www.googletagmanager.com/**', route =>
       route.fulfill({ contentType: 'text/javascript', body: '' })
@@ -123,7 +186,8 @@ test.describe('com GA4 configurado', () => {
     const section = page.locator('#support-triage');
     await section.locator('#triage-tool').fill('ERP Interno XYZ-9988');
     await section.getByRole('button', { name: 'Copiar relato' }).click();
+    await expect(section.getByRole('status')).toHaveText('Relato copiado.');
     const serialized = await page.evaluate(() => JSON.stringify((window.dataLayer ?? []).map(a => [...a])));
-    expect(serialized).not.toMatch(/ERP Interno|XYZ-9988/);
+    expect(serialized).not.toMatch(/email_copy|ERP Interno|XYZ-9988/);
   });
 });
