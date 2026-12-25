@@ -118,21 +118,12 @@ export function initAnalytics() {
     if (!document.hidden) checkExpiry();
   });
 
-  const calculator = document.querySelector<HTMLFormElement>('#calculator');
-  let recordedCalculation = false;
-  calculator?.addEventListener('submit', () => {
-    if (!recordedCalculation && calculator.checkValidity()) {
-      recordedCalculation = track('calculator_use');
-    }
-  });
-
-  const comparator = document.querySelector<HTMLFormElement>('#comparator');
-  let recordedComparison = false;
-  comparator?.addEventListener('submit', () => {
-    if (!recordedComparison && comparator.checkValidity()) {
-      recordedComparison = track('comparator_use');
-    }
-  });
+  for (const tool of ['calculator', 'comparator']) {
+    let recorded = false;
+    document.getElementById(tool)?.addEventListener('calculation-complete', () => {
+      if (!recorded) recorded = track(tool + '_use');
+    });
+  }
 
   document.addEventListener('email-copied', () => {
     track('email_copy', { link_position: 'general' });

@@ -1,5 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
+import ToolForm from './ToolForm.astro';
 
 interface Props {
   t: UI['calculator'];
@@ -13,7 +14,7 @@ const fields = [
 ];
 ---
 
-<form id="calculator" hidden autocomplete="off" novalidate aria-label={t.name}>
+<ToolForm id="calculator" label={t.name}>
   <p>{t.note}</p>
   <div class="fields">
     {fields.map(({ id, label, value, error }) => (
@@ -40,19 +41,9 @@ const fields = [
       <span><strong data-year></strong> {t.year}</span>
     </span>
   </output>
-</form>
-
-<script>
-  import '../scripts/calculator';
-</script>
+</ToolForm>
 
 <style>
-  form {
-    padding-block: clamp(1.75rem, 4vw, 3.25rem);
-    border-top: 1px solid var(--rule);
-    line-height: 1.5;
-  }
-
   .fields, .actions, [data-result]:not([hidden]) {
     display: flex;
     flex-wrap: wrap;
