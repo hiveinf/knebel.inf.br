@@ -32,6 +32,16 @@ test('confere uma publicação coerente com o build esperado, com e sem ID', asy
   }
 });
 
+test('a auditoria sinaliza o JSON-LD remoto inválido de /pt/ mesmo com idioma e canônica corretos', async () => {
+  const baseline = published('dist');
+  const { errors } = await checkPublication({ request: async (input, options) => {
+    const response = await baseline(input, options);
+    if (new URL(input).href !== origin + '/pt/') return response;
+    return new Response((await response.text()).replace('<script type="application/ld+json">', '$&{'));
+  } });
+  expect(errors).toEqual([origin + '/pt/ - JSON-LD inválido']);
+});
+
 test('sinaliza conteúdo antigo, tag indevida, falhas de imagem, 404 e perda de campanha', async () => {
   const baseline = published('dist');
   const report = await checkPublication({ request: async (input, options) => {

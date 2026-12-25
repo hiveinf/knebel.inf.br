@@ -62,6 +62,17 @@ test('o pacote de destinos publicados exige resposta 200, idioma e canônica e n
   expect(strFromU8(files['index.html'])).not.toContain('software-sob-medida');
 });
 
+test('o kit mantém todos os destinos quando só o JSON-LD remoto de /pt/ é inválido', async () => {
+  const { included, skipped } = await createKit({ request: async url => {
+    const { pathname } = new URL(url);
+    const html = readFileSync('dist' + pathname + 'index.html', 'utf8');
+    return new Response(pathname === '/pt/' ? html.replace('<script type="application/ld+json">', '$&{') : html);
+  } });
+  expect(included).toContain('/pt/');
+  expect(included).toHaveLength(pages.length * Object.keys(locales).length);
+  expect(skipped).toEqual([]);
+});
+
 test('o índice troca o link, funciona em tela estreita e permite copiar sem permissão', async ({ page }) => {
   const { archive } = await createKit();
   const files = unzipSync(archive);
