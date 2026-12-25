@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
-import { translations } from '../i18n';
-import { pagePath, services } from '../i18n/routes';
+import { translations, type Lang } from '../i18n';
+import { pageInfo, pagePath, pages } from '../i18n/routes';
 
 export const GET: APIRoute = ({ site }) => {
   const origin = site!.origin;
-  const pt = translations.pt;
-  const en = translations.en;
+  function links(lang: Lang, home: string) {
+    return pages.map(page => {
+      const { name, description } = pageInfo(page, translations[lang]);
+      return `- [${name ?? home}](${origin}${pagePath(page, lang)}): ${description}`;
+    });
+  }
 
   const lines = [
     '# Knebel & Knebel',
@@ -14,22 +18,16 @@ export const GET: APIRoute = ({ site }) => {
     '',
     '## Português (pt-BR)',
     '',
-    `- [Página inicial](${origin}${pagePath('home', 'pt')}): ${pt.hero.description}`,
-    ...services.map(id => `- [${pt.services.items[id].detail.name}](${origin}${pagePath(id, 'pt')}): ${pt.services.items[id].detail.intro}`),
-    `- [${pt.calculator.name}](${origin}${pagePath('calculator', 'pt')}): ${pt.calculator.intro}`,
-    `- [${pt.comparator.name}](${origin}${pagePath('comparator', 'pt')}): ${pt.comparator.intro}`,
+    ...links('pt', 'Página inicial'),
     '',
     '## English (en)',
     '',
-    `- [Home](${origin}${pagePath('home', 'en')}): ${en.hero.description}`,
-    ...services.map(id => `- [${en.services.items[id].detail.name}](${origin}${pagePath(id, 'en')}): ${en.services.items[id].detail.intro}`),
-    `- [${en.calculator.name}](${origin}${pagePath('calculator', 'en')}): ${en.calculator.intro}`,
-    `- [${en.comparator.name}](${origin}${pagePath('comparator', 'en')}): ${en.comparator.intro}`,
+    ...links('en', 'Home'),
     '',
     '## Contact',
     '',
-    `- General (PT): ${pt.contact.email}`,
-    `- General (EN): ${en.contact.email}`,
+    `- General (PT): ${translations.pt.contact.email}`,
+    `- General (EN): ${translations.en.contact.email}`,
     '- Francisco Knebel: francisco@knebel.inf.br (https://franciscoknebel.com)',
     '- Norberto Knebel: norberto@knebel.inf.br (https://norberto.knebel.inf.br)',
     '',

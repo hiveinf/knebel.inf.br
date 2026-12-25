@@ -1,4 +1,4 @@
-import type { Service } from './routes';
+import type { Service, Tool } from './routes';
 
 interface ServiceInfo {
   title: string;
@@ -121,10 +121,8 @@ export interface UI {
   notFound: string;
   share: {
     home: string;
-    calculator: { heading: string; emphasis: string };
-    comparator: { heading: string; emphasis: string };
     art: Record<Service, string>;
-  };
+  } & Record<Tool, { heading: string; emphasis: string }>;
   copy: {
     email: { label: string; success: string };
     questions: { label: string; success: string };
