@@ -1,6 +1,6 @@
 import { socialImage } from './share';
 import { translations, type Lang } from '../i18n';
-import { alternates, isService, locales, pagePath, services, type Page } from '../i18n/routes';
+import { alternates, locales, pageInfo, pagePath, services, type Page } from '../i18n/routes';
 
 const DEFAULT_TITLES: Record<Lang, string> = {
   pt: 'Knebel & Knebel | Consultoria em TI e Desenvolvimento de Software',
@@ -9,14 +9,8 @@ const DEFAULT_TITLES: Record<Lang, string> = {
 
 export function pageMetadata(page: Page, lang: Lang, base: URL) {
   const t = translations[lang];
-  const service = isService(page) ? t.services.items[page] : undefined;
-  const detail = page === 'calculator'
-    ? t.calculator
-    : page === 'comparator'
-      ? t.comparator
-      : service?.detail;
-  const title = detail ? `${detail.name} | Knebel & Knebel` : DEFAULT_TITLES[lang];
-  const description = detail?.intro ?? t.hero.description;
+  const { kind, name, label, description } = pageInfo(page, t);
+  const title = kind === 'home' ? DEFAULT_TITLES[lang] : `${name} | Knebel & Knebel`;
   const image = socialImage(page, lang, base);
   const site = base.origin;
   const urls = alternates(page, base);
@@ -82,7 +76,11 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
   };
 
   const provider = { '@id': organization['@id'] };
-  const isTool = page === 'calculator' || page === 'comparator';
+  const mainEntityId = {
+    home: organization['@id'],
+    service: `${canonicalURL}#service`,
+    tool: `${canonicalURL}#app`,
+  }[kind];
   const webPage = {
     '@type': 'WebPage',
     '@id': canonicalURL,
@@ -93,17 +91,11 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
     isPartOf: { '@id': website['@id'] },
     publisher: provider,
     image: image.url,
-    mainEntity: service
-      ? { '@id': `${canonicalURL}#service` }
-      : isTool
-        ? { '@id': `${canonicalURL}#app` }
-        : page === 'home'
-          ? provider
-          : undefined,
+    mainEntity: { '@id': mainEntityId },
   };
 
   const graph: object[] = [organization, webPage];
-  if (page === 'home') {
+  if (kind === 'home') {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${canonicalURL}#faq`,
@@ -120,22 +112,22 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
       })),
     });
   }
-  if (service) {
+  if (kind === 'service') {
     graph.push({
       '@type': 'Service',
-      '@id': `${canonicalURL}#service`,
-      name: service.detail.name,
+      '@id': mainEntityId,
+      name,
       url: canonicalURL,
       description,
       provider,
       areaServed: organization.areaServed,
     });
   }
-  if (isTool && detail) {
+  if (kind === 'tool') {
     graph.push({
       '@type': 'WebApplication',
-      '@id': `${canonicalURL}#app`,
-      name: detail.name,
+      '@id': mainEntityId,
+      name,
       url: canonicalURL,
       description,
       applicationCategory: 'BusinessApplication',
@@ -145,16 +137,16 @@ export function pageMetadata(page: Page, lang: Lang, base: URL) {
       provider,
     });
   }
-  if (detail) {
+  if (kind !== 'home') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: t.services.home, item: new URL(pagePath('home', lang), base).href },
-        { '@type': 'ListItem', position: 2, name: service?.title ?? detail.name, item: canonicalURL },
+        { '@type': 'ListItem', position: 2, name: label, item: canonicalURL },
       ],
     });
   }
 
   const structuredData = { '@context': 'https://schema.org', '@graph': graph };
-  return { title, description, canonicalURL, urls, website, structuredData, image, subject: detail?.name };
+  return { title, description, canonicalURL, urls, website, structuredData, image, subject: name };
 }

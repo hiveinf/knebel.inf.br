@@ -3,7 +3,7 @@ import ComparatorForm from './ComparatorForm.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import ContactLink from './ContactLink.astro';
 import { translations, type Lang } from '../i18n';
-import { pagePath } from '../i18n/routes';
+import { pagePath, toolService } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
@@ -11,6 +11,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const { comparator: t, services } = translations[lang];
+const service = toolService('comparator');
 ---
 
 <article>
@@ -31,7 +32,7 @@ const { comparator: t, services } = translations[lang];
     <section>
       <h2>{t.nextTitle}</h2>
       <p>{t.next}</p>
-      <a href={pagePath('consulting', lang)} data-service="consulting">{services.items.consulting.title} <span aria-hidden="true">→</span></a>
+      <a href={pagePath(service, lang)} data-service={service}>{services.items[service].title} <span aria-hidden="true">→</span></a>
       <ContactLink label={t.action} position="comparator" />
     </section>
   </div>

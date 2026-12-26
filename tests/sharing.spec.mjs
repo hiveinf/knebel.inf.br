@@ -33,10 +33,28 @@ test('a raiz e as páginas têm prévias completas e cada página interna tem su
     if (file.split('/').length < 3) {
       expect(image.pathname).toBe('/og-image.jpg');
     } else {
-      expect(image.pathname).toContain('/' + file.split('/')[0] + '/');
+      expect(image.pathname).toBe('/social/' + file.replace('/index.html', '.jpg'));
       const hash = createHash('sha256').update(bytes).digest('hex');
       expect(seen.has(hash), file).toBe(false);
       seen.add(hash);
     }
+  }
+});
+
+test('os cartões das ferramentas usam a gravura e o texto alternativo do serviço associado', async ({ page }) => {
+  // O terço direito do cartão contém a gravura, fora da área do título.
+  const illustration = path => sharp('dist/social/' + path + '.jpg')
+    .extract({ left: 800, top: 0, width: 400, height: 630 }).raw().toBuffer();
+
+  for (const [tool, service, alt] of [
+    ['pt/calculadora-de-automacao', 'pt/software-sob-medida', 'Calculadora de automação. Gravura de um computador antigo.'],
+    ['pt/comparador-de-ferramentas', 'pt/consultoria-em-ti', 'Comparador de ferramentas. Gravura de uma bússola.'],
+    ['en/automation-time-savings-calculator', 'en/custom-software', 'Time savings calculator. An engraving of a vintage computer.'],
+    ['en/software-migration-cost-calculator', 'en/it-consulting', 'Migration cost calculator. An engraving of a compass.'],
+  ]) {
+    await page.goto('/' + tool + '/');
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', 'Knebel & Knebel. ' + alt);
+    const artwork = await illustration(tool);
+    expect(artwork.equals(await illustration(service)), tool).toBe(true);
   }
 });

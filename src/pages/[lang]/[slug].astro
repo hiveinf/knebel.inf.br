@@ -3,13 +3,12 @@ import Calculator from '../../components/Calculator.astro';
 import Comparator from '../../components/Comparator.astro';
 import ServiceDetail from '../../components/ServiceDetail.astro';
 import { languages } from '../../i18n';
-import { pages, slugs } from '../../i18n/routes';
+import { innerPages, pageSlug } from '../../i18n/routes';
 import Base from '../../layouts/Base.astro';
 
 export function getStaticPaths() {
-  const innerPages = pages.filter(page => page !== 'home');
   return languages.flatMap(lang => innerPages.map(id => ({
-    params: { lang, slug: slugs[id][lang] },
+    params: { lang, slug: pageSlug(id, lang) },
     props: { id },
   })));
 }
