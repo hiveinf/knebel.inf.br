@@ -1,6 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
-import ToolForm from './ToolForm.astro';
+import ToolForm, { type Field } from './ToolForm.astro';
 
 interface Props {
   t: UI['comparator'];
@@ -9,7 +9,7 @@ interface Props {
 const { t } = Astro.props;
 const amountPattern = '[0-9]{1,7}([.,][0-9]{1,2})?';
 const hoursPattern = '[0-9]{1,5}([.,][0-9]{1,2})?';
-const fields = [
+const fields: Field[] = [
   { id: 'current-monthly', label: t.currentMonthly, value: 400, pattern: amountPattern, error: t.amountError },
   { id: 'current-adjust', label: t.currentAdjust, value: 3600, pattern: amountPattern, error: t.amountError },
   { id: 'new-monthly', label: t.newMonthly, value: 300, pattern: amountPattern, error: t.amountError },
@@ -19,117 +19,15 @@ const fields = [
 ];
 ---
 
-<ToolForm id="comparator" label={t.name}>
-  <p>{t.note}</p>
-  <div class="fields">
-    {fields.map(({ id, label, value, pattern, error }) => (
-      <div>
-        <label for={id}>{label}</label>
-        <input id={id} value={value} required inputmode="decimal" pattern={pattern} />
-        <span id={id + '-error'} class="error" hidden>{error}</span>
-      </div>
-    ))}
-  </div>
-  <div class="actions">
-    <button type="submit">{t.calculate}</button>
-    <button type="button">{t.reset}</button>
-  </div>
-  <output for={fields.map(field => field.id).join(' ')} aria-live="polite" aria-atomic="true">
-    <span data-pending hidden>{t.pending}</span>
-    <span data-result hidden>
-      <span
-        data-heading
-        data-more={t.moreExpensive}
-        data-cheaper={t.cheaper}
-        data-same={t.same}
-      ></span>
-      <span><strong data-keep></strong> {t.keepLabel}</span>
-      <span><strong data-switch></strong> {t.switchLabel}</span>
-      <span><strong data-diff></strong> {t.diffLabel}</span>
-      <span data-payback data-template={t.payback} data-none={t.noPayback}></span>
-    </span>
-  </output>
+<ToolForm id="comparator" t={t} fields={fields} fieldMinWidth="16rem" metricSize="clamp(1.6rem, 3.2vw, 2.75rem)">
+  <span
+    data-heading
+    data-more={t.moreExpensive}
+    data-cheaper={t.cheaper}
+    data-same={t.same}
+  ></span>
+  <span><strong data-keep></strong> {t.keepLabel}</span>
+  <span><strong data-switch></strong> {t.switchLabel}</span>
+  <span><strong data-diff></strong> {t.diffLabel}</span>
+  <span data-payback data-template={t.payback} data-none={t.noPayback}></span>
 </ToolForm>
-
-<style>
-  .fields, .actions, [data-result]:not([hidden]) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    align-items: end;
-  }
-
-  .fields, .actions {
-    margin-top: 1.5rem;
-  }
-
-  .fields > div {
-    flex: 1 1 16rem;
-    min-width: 0;
-  }
-
-  label, button, [data-heading] {
-    font-weight: 600;
-  }
-
-  input {
-    display: block;
-    width: 100%;
-    padding: 0.6rem 0.85rem;
-    border: 1px solid currentColor;
-    border-radius: 0.45rem;
-    margin-block: 0.5rem;
-    font: inherit;
-    font-size: 1.25rem;
-    color: inherit;
-    background: #fffdf9;
-  }
-
-  .error, input[aria-invalid="true"] {
-    color: #932c18;
-  }
-
-  button {
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    min-height: 2.75rem;
-    color: var(--blue);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    background: none;
-    border: none;
-  }
-
-  button[type="submit"] {
-    color: white;
-    background: var(--blue);
-    outline-color: var(--blue);
-    border-radius: 2rem;
-    padding: 0.85rem 1.8rem;
-    text-decoration: none;
-  }
-
-  button[type="submit"]:hover {
-    background: var(--ink);
-  }
-
-  output {
-    display: block;
-    margin-top: 2rem;
-    border-left: 3px solid var(--blue);
-    padding-left: clamp(1rem, 2vw, 2rem);
-  }
-
-  [data-heading], [data-payback] {
-    flex-basis: 100%;
-  }
-
-  strong {
-    font-size: clamp(1.6rem, 3.2vw, 2.75rem);
-    color: var(--blue);
-    letter-spacing: -0.045em;
-    line-height: 1;
-    overflow-wrap: anywhere;
-  }
-</style>

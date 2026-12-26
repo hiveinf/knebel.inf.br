@@ -24,8 +24,11 @@
 
 :root {
   --paper: #fff7e8;
+  --surface: #fffdf9;
   --ink: #092858;
   --blue: #1146ac;
+  --danger: #932c18;
+  --danger-bg: #932c1812;
   --rule: #09285838;
   --content: min(86%, 80rem);
 }

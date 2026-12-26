@@ -1,127 +1,22 @@
 ---
 import type { UI } from '../i18n/types';
-import ToolForm from './ToolForm.astro';
+import ToolForm, { type Field } from './ToolForm.astro';
 
 interface Props {
   t: UI['calculator'];
 }
 
 const { t } = Astro.props;
-const fields = [
-  { id: 'count', label: t.count, value: 100, error: t.countError },
-  { id: 'before', label: t.before, value: 15, error: t.minutesError },
-  { id: 'after', label: t.after, value: 3, error: t.minutesError },
+const minutesPattern = '[0-9]{1,5}([.,][0-9]{1,2})?';
+const fields: Field[] = [
+  { id: 'count', label: t.count, value: 100, inputmode: 'numeric', pattern: '[1-9][0-9]{0,6}', error: t.countError },
+  { id: 'before', label: t.before, value: 15, pattern: minutesPattern, error: t.minutesError },
+  { id: 'after', label: t.after, value: 3, pattern: minutesPattern, error: t.minutesError },
 ];
 ---
 
-<ToolForm id="calculator" label={t.name}>
-  <p>{t.note}</p>
-  <div class="fields">
-    {fields.map(({ id, label, value, error }) => (
-      <div>
-        <label for={id}>{label}</label>
-        <input
-          id={id} value={value} required
-          inputmode={id === 'count' ? 'numeric' : 'decimal'}
-          pattern={id === 'count' ? '[1-9][0-9]{0,6}' : '[0-9]{1,5}([.,][0-9]{1,2})?'}
-        />
-        <span id={id + '-error'} class="error" hidden>{error}</span>
-      </div>
-    ))}
-  </div>
-  <div class="actions">
-    <button type="submit">{t.calculate}</button>
-    <button type="button">{t.reset}</button>
-  </div>
-  <output for="count before after" aria-live="polite" aria-atomic="true">
-    <span data-pending hidden>{t.pending}</span>
-    <span data-result hidden>
-      <span data-heading data-saved={t.saved} data-added={t.added} data-same={t.same}></span>
-      <span><strong data-month></strong> {t.month}</span>
-      <span><strong data-year></strong> {t.year}</span>
-    </span>
-  </output>
+<ToolForm id="calculator" t={t} fields={fields}>
+  <span data-heading data-saved={t.saved} data-added={t.added} data-same={t.same}></span>
+  <span><strong data-month></strong> {t.month}</span>
+  <span><strong data-year></strong> {t.year}</span>
 </ToolForm>
-
-<style>
-  .fields, .actions, [data-result]:not([hidden]) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    align-items: end;
-  }
-
-  .fields, .actions {
-    margin-top: 1.5rem;
-  }
-
-  .fields > div {
-    flex: 1 1 14rem;
-    min-width: 0;
-  }
-
-  label, button, [data-heading] {
-    font-weight: 600;
-  }
-
-  input {
-    display: block;
-    width: 100%;
-    padding: 0.6rem 0.85rem;
-    border: 1px solid currentColor;
-    border-radius: 0.45rem;
-    margin-block: 0.5rem;
-    font: inherit;
-    font-size: 1.25rem;
-    color: inherit;
-    background: #fffdf9;
-  }
-
-  .error, input[aria-invalid="true"] {
-    color: #932c18;
-  }
-
-  button {
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    min-height: 2.75rem;
-    color: var(--blue);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    background: none;
-    border: none;
-  }
-
-  button[type="submit"] {
-    color: white;
-    background: var(--blue);
-    outline-color: var(--blue);
-    border-radius: 2rem;
-    padding: 0.85rem 1.8rem;
-    text-decoration: none;
-  }
-
-  button[type="submit"]:hover {
-    background: var(--ink);
-  }
-
-  output {
-    display: block;
-    margin-top: 2rem;
-    border-left: 3px solid var(--blue);
-    padding-left: clamp(1rem, 2vw, 2rem);
-  }
-
-  [data-heading] {
-    flex-basis: 100%;
-  }
-
-  strong {
-    font-size: clamp(1.75rem, 3.5vw, 3.25rem);
-    color: var(--blue);
-    letter-spacing: -0.045em;
-    line-height: 1;
-    overflow-wrap: anywhere;
-  }
-</style>

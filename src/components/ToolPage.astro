@@ -1,17 +1,20 @@
 ---
 import CalculatorForm from './CalculatorForm.astro';
+import ComparatorForm from './ComparatorForm.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import ContactLink from './ContactLink.astro';
 import { translations, type Lang } from '../i18n';
-import { pagePath, toolService } from '../i18n/routes';
+import { pagePath, toolService, type Tool } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
+  id: Tool;
 }
 
-const { lang } = Astro.props;
-const { calculator: t, services } = translations[lang];
-const service = toolService('calculator');
+const { lang, id } = Astro.props;
+const { services } = translations[lang];
+const t = translations[lang][id];
+const service = toolService(id);
 ---
 
 <article>
@@ -21,7 +24,9 @@ const service = toolService('calculator');
     <p>{t.intro}</p>
   </header>
 
-  <CalculatorForm t={t} />
+  {id === 'calculator'
+    ? <CalculatorForm t={translations[lang].calculator} />
+    : <ComparatorForm t={translations[lang].comparator} />}
 
   <div class="guide">
     <section>
@@ -33,7 +38,7 @@ const service = toolService('calculator');
       <h2>{t.nextTitle}</h2>
       <p>{t.next}</p>
       <a href={pagePath(service, lang)} data-service={service}>{services.items[service].title} <span aria-hidden="true">→</span></a>
-      <ContactLink label={t.action} position="calculator" />
+      <ContactLink label={t.action} position={id} />
     </section>
   </div>
 </article>
