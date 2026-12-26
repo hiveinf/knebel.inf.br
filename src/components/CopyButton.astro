@@ -1,5 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
+import CopyScript from './CopyScript.astro';
 
 interface Props {
   target: 'email' | 'questions';
@@ -8,6 +9,8 @@ interface Props {
 
 const { target, t } = Astro.props;
 ---
+
+<CopyScript />
 
 <div class="copy">
   <button
@@ -24,35 +27,6 @@ const { target, t } = Astro.props;
   </button>
   <span role="status"></span>
 </div>
-
-<script>
-  import { bindCopy } from '../scripts/copy';
-
-  // Wait for deferred scripts, including the CDN's email decoder.
-  document.addEventListener('DOMContentLoaded', () => {
-    for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
-      const target = document.getElementById(button.dataset.copy!)!;
-      const isEmail = target.id === 'copy-email';
-      function readText() {
-        if (target.id === 'copy-questions') {
-          return Array.from(target.querySelectorAll('li'), li => li.textContent!.trim()).join('\n');
-        }
-        const text = target.textContent!.trim();
-        return isEmail && !/^[^\s@]+@knebel\.inf\.br$/.test(text) ? '' : text;
-      }
-
-      if (!button.form && !readText()) continue;
-      bindCopy({
-        button,
-        target,
-        status: button.parentElement!.querySelector('[role="status"]')!,
-        readText,
-        onCopied: isEmail ? () => document.dispatchEvent(new Event('email-copied')) : undefined,
-      });
-      button.hidden = false;
-    }
-  });
-</script>
 
 <style>
   .copy:has(button:not([hidden])) {
