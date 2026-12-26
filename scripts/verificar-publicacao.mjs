@@ -4,6 +4,7 @@ import { metadata } from './metadados.mjs';
 import robotsParser from 'robots-parser';
 import sharp from 'sharp';
 import config from '../astro.config.mjs';
+import { withResponse } from './http.mjs';
 import { checkHttps } from './verificar-https.mjs';
 
 const site = new URL(config.site);
@@ -26,8 +27,7 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
   async function check(url, verify) {
     checked++;
     try {
-      const response = await request(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
-      await verify(response);
+      await withResponse(request, url, verify);
     } catch (error) {
       errors.push(`${url} - ${error.message}`);
     }

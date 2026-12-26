@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import config from '../astro.config.mjs';
+import { withResponse } from './http.mjs';
 
 const site = new URL(config.site);
 
@@ -12,12 +13,10 @@ export async function checkHeaders({ request = fetch } = {}) {
     const url = new URL(path, site).href;
     checked++;
     try {
-      const response = await request(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
-      if (response.status !== 200) {
-        await response.body?.cancel();
-        throw new Error(`HTTP ${response.status}, esperado 200`);
-      }
-      await verify(response);
+      await withResponse(request, url, response => {
+        if (response.status !== 200) throw new Error(`HTTP ${response.status}, esperado 200`);
+        return verify(response);
+      });
     } catch (error) {
       errors.push(`${url} - ${error.message}`);
     }
@@ -52,8 +51,7 @@ export async function checkHeaders({ request = fetch } = {}) {
   if (!assetPath) {
     errors.push(`${new URL('/pt/', site).href} - nenhum arquivo /_astro/ encontrado no HTML para conferir cache`);
   } else {
-    await inspect(assetPath, async response => {
-      await response.body?.cancel();
+    await inspect(assetPath, response => {
       const cache = response.headers.get('cache-control') ?? '';
       const age = cache.match(/max-age=(\d+)/i);
       if (!age || Number(age[1]) < 31536000) {

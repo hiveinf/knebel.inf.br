@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { withResponse } from './http.mjs';
 import { strToU8, zipSync } from 'fflate';
 import qrcode from 'qrcode-generator';
 import sharp from 'sharp';
@@ -23,15 +24,17 @@ function channels(lang, page) {
 }
 
 async function verifyDestination(request, canonical, locale) {
-  try {
-    const response = await request(canonical, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
+  async function verify(response) {
     if (response.status !== 200) {
-      await response.body?.cancel();
       return 'HTTP ' + response.status;
     }
     const actual = pageIdentity(await response.text());
     if (actual.canonical !== canonical) return 'URL canônica diferente';
     if (actual.lang !== locale) return 'idioma diferente';
+  }
+
+  try {
+    return await withResponse(request, canonical, verify);
   } catch {
     return 'não foi possível confirmar o destino';
   }
