@@ -1,5 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
+import ToolForm from './ToolForm.astro';
 
 interface Props {
   t: UI['comparator'];
@@ -18,7 +19,7 @@ const fields = [
 ];
 ---
 
-<form id="comparator" hidden autocomplete="off" novalidate aria-label={t.name}>
+<ToolForm id="comparator" label={t.name}>
   <p>{t.note}</p>
   <div class="fields">
     {fields.map(({ id, label, value, pattern, error }) => (
@@ -48,20 +49,9 @@ const fields = [
       <span data-payback data-template={t.payback} data-none={t.noPayback}></span>
     </span>
   </output>
-</form>
-
-<script>
-  import { initComparator } from '../scripts/comparator';
-  initComparator();
-</script>
+</ToolForm>
 
 <style>
-  form {
-    padding-block: clamp(1.75rem, 4vw, 3.25rem);
-    border-top: 1px solid var(--rule);
-    line-height: 1.5;
-  }
-
   .fields, .actions, [data-result]:not([hidden]) {
     display: flex;
     flex-wrap: wrap;

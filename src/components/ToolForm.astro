@@ -1,0 +1,37 @@
+---
+interface Props {
+  id: 'calculator' | 'comparator';
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<form id={id} hidden autocomplete="off" novalidate aria-label={label}>
+  <slot />
+</form>
+
+<script>
+  // Uma entrada permite ao Astro incluir o módulo compartilhado no HTML.
+  import { initCalculator } from '../scripts/calculator';
+  import { initComparator } from '../scripts/comparator';
+
+  initCalculator();
+  initComparator();
+</script>
+
+<style>
+  form {
+    padding-block: clamp(1.75rem, 4vw, 3.25rem);
+    border-top: 1px solid var(--rule);
+    line-height: 1.5;
+  }
+
+  /* Reserve o espaço dos campos apenas enquanto o módulo inicia. */
+  @media (scripting: enabled) {
+    form[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+</style>
