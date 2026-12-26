@@ -1,30 +1,17 @@
-import { fileURLToPath } from 'node:url';
 import config from '../astro.config.mjs';
-import { withResponse } from './http.mjs';
+import { createChecker, requireStatus, runCheck } from './http.mjs';
 
 const site = new URL(config.site);
 
 export async function checkHeaders({ request = fetch } = {}) {
-  const errors = [];
-  let checked = 0;
+  const { check, errors, result } = createChecker(request);
   let assetPath;
   let inspectedHtmlPath;
 
-  async function inspect(path, verify) {
-    const url = new URL(path, site).href;
-    checked++;
-    try {
-      await withResponse(request, url, response => {
-        if (response.status !== 200) throw new Error(`HTTP ${response.status}, esperado 200`);
-        return verify(response, url);
-      });
-    } catch (error) {
-      errors.push(`${url} - ${error.message}`);
-    }
-  }
-
   for (const path of ['/pt/', '/en/']) {
-    await inspect(path, async (response, url) => {
+    const url = new URL(path, site).href;
+    await check(url, async response => {
+      requireStatus(response, 200);
       const h = name => response.headers.get(name)?.trim() ?? '';
       const pageErrors = [];
       const hsts = h('strict-transport-security').match(/max-age=(\d+)/i);
@@ -58,7 +45,8 @@ export async function checkHeaders({ request = fetch } = {}) {
   if (inspectedHtmlPath && !assetPath) {
     errors.push(`${new URL(inspectedHtmlPath, site).href} - nenhum arquivo /_astro/ encontrado no HTML para conferir cache`);
   } else if (assetPath) {
-    await inspect(assetPath, response => {
+    await check(new URL(assetPath, site).href, response => {
+      requireStatus(response, 200);
       const cache = response.headers.get('cache-control') ?? '';
       const age = cache.match(/max-age=(\d+)/i);
       if (!age || Number(age[1]) < 31536000) {
@@ -67,12 +55,7 @@ export async function checkHeaders({ request = fetch } = {}) {
     });
   }
 
-  return { checked, errors };
+  return result();
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { checked, errors } = await checkHeaders();
-  console.log(`${checked} verificações de cabeçalhos e cache, ${errors.length} divergências.`);
-  for (const message of errors) console.error(message);
-  if (errors.length) process.exitCode = 1;
-}
+await runCheck(import.meta.url, checkHeaders, 'verificações de cabeçalhos e cache');

@@ -145,7 +145,7 @@ const { t, manualCopy, email, subject } = Astro.props;
     margin-top: 0.45rem;
     font: inherit;
     color: inherit;
-    background: #fffdf9;
+    background: var(--surface);
   }
 
   .warning:empty {
@@ -158,9 +158,9 @@ const { t, manualCopy, email, subject } = Astro.props;
   .warning {
     margin-top: 1.25rem;
     padding: 0.85rem 1rem;
-    border-left: 3px solid #932c18;
-    background: #932c1812;
-    color: #932c18;
+    border-left: 3px solid var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
     font-weight: 600;
   }
 

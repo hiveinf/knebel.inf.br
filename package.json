@@ -9,7 +9,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
     "test": "node tests/build.mjs && playwright test",
     "campanha": "node scripts/campanha.mjs",
     "divulgacao": "npm run build && node scripts/divulgacao.mjs",

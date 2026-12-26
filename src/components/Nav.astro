@@ -4,12 +4,12 @@ import { languages, type Lang } from '../i18n/index';
 import { locales, pagePath, type Page } from '../i18n/routes';
 
 interface Props {
-  page?: Page;
+  page: Page;
   t: UI['nav'];
   lang: Lang;
 }
 
-const { t, lang, page = 'home' } = Astro.props;
+const { t, lang, page } = Astro.props;
 const home = page === 'home' ? '' : pagePath('home', lang);
 ---
 

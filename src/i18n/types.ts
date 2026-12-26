@@ -15,6 +15,25 @@ interface ServiceInfo {
   };
 }
 
+export interface ToolInfo {
+  calculate: string;
+  reset: string;
+  same: string;
+  pending: string;
+  note: string;
+  name: string;
+  link: string;
+  heading: string;
+  emphasis: string;
+  intro: string;
+  exampleTitle: string;
+  example: string;
+  formula: string;
+  nextTitle: string;
+  next: string;
+  action: string;
+}
+
 export interface UI {
   nav: {
     services: string;
@@ -45,65 +64,33 @@ export interface UI {
     emphasis: string;
     items: Array<{ question: string; paragraphs: string[]; showCalculator?: boolean }>;
   };
-  calculator: {
+  calculator: ToolInfo & {
     count: string;
     before: string;
     after: string;
-    calculate: string;
-    reset: string;
     saved: string;
     added: string;
-    same: string;
     month: string;
     year: string;
-    pending: string;
-    note: string;
     countError: string;
     minutesError: string;
-    name: string;
-    link: string;
-    heading: string;
-    emphasis: string;
-    intro: string;
-    exampleTitle: string;
-    example: string;
-    formula: string;
-    nextTitle: string;
-    next: string;
-    action: string;
   };
-  comparator: {
+  comparator: ToolInfo & {
     currentMonthly: string;
     currentAdjust: string;
     newMonthly: string;
     migration: string;
     trainingHours: string;
     hourlyCost: string;
-    calculate: string;
-    reset: string;
     keepLabel: string;
     switchLabel: string;
     diffLabel: string;
     moreExpensive: string;
     cheaper: string;
-    same: string;
     payback: string;
     noPayback: string;
-    pending: string;
-    note: string;
     amountError: string;
     hoursError: string;
-    name: string;
-    link: string;
-    heading: string;
-    emphasis: string;
-    intro: string;
-    exampleTitle: string;
-    example: string;
-    formula: string;
-    nextTitle: string;
-    next: string;
-    action: string;
   };
   analytics: {
     settings: string;

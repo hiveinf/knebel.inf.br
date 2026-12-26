@@ -1,9 +1,8 @@
 ---
-import Calculator from '../../components/Calculator.astro';
-import Comparator from '../../components/Comparator.astro';
 import ServiceDetail from '../../components/ServiceDetail.astro';
+import ToolPage from '../../components/ToolPage.astro';
 import { languages } from '../../i18n';
-import { innerPages, pageSlug } from '../../i18n/routes';
+import { innerPages, isService, pageSlug } from '../../i18n/routes';
 import Base from '../../layouts/Base.astro';
 
 export function getStaticPaths() {
@@ -18,9 +17,7 @@ const { id } = Astro.props;
 ---
 
 <Base lang={lang} page={id}>
-  {id === 'calculator'
-    ? <Calculator lang={lang} />
-    : id === 'comparator'
-      ? <Comparator lang={lang} />
-      : <ServiceDetail lang={lang} id={id} />}
+  {isService(id)
+    ? <ServiceDetail lang={lang} id={id} />
+    : <ToolPage lang={lang} id={id} />}
 </Base>

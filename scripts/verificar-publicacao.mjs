@@ -1,10 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { metadata } from './metadados.mjs';
 import robotsParser from 'robots-parser';
 import sharp from 'sharp';
 import config from '../astro.config.mjs';
-import { withResponse } from './http.mjs';
+import { createChecker, requireStatus, runCheck } from './http.mjs';
 import { checkHttps } from './verificar-https.mjs';
 
 const site = new URL(config.site);
@@ -18,24 +17,10 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
   const files = globSync('**/index.html', { cwd: directory });
   if (!files.includes('index.html') || files.length < 3) throw new Error('Execute npm run build antes da conferência.');
   const local = file => readFileSync(directory + '/' + file, 'utf8');
-  const errors = [];
+  const { check, errors, result } = createChecker(request);
   const icons = globSync('marca/*.png', { cwd: directory });
   const images = new Set(icons.map(file => new URL(file, site).href));
   const assets = new Set();
-  let checked = 0;
-
-  async function check(url, verify) {
-    checked++;
-    try {
-      await withResponse(request, url, verify);
-    } catch (error) {
-      errors.push(`${url} - ${error.message}`);
-    }
-  }
-
-  function requireStatus(response, status) {
-    if (response.status !== status) throw new Error(`HTTP ${response.status}, esperado ${status}`);
-  }
 
   const robotsURL = new URL('robots.txt', site);
   const sitemap = new URL('sitemap.xml', site);
@@ -52,12 +37,7 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     const blocked = icons.filter(file => !robots.isAllowed(new URL(file, site).href, 'Googlebot-Image'));
     if (blocked.length) errors.push(`${robotsURL} - Googlebot-Image sem acesso a /${blocked.join(', /')}`);
   });
-  await check(sitemap, async response => {
-    requireStatus(response, 200);
-    const actual = await response.text();
-    if (actual.trim() !== local('sitemap.xml').trim()) throw new Error('conteúdo diferente do build');
-  });
-  for (const extra of ['site.webmanifest', 'llms.txt']) {
+  for (const extra of ['sitemap.xml', 'site.webmanifest', 'llms.txt']) {
     await check(new URL(extra, site), async response => {
       requireStatus(response, 200);
       const actual = await response.text();
@@ -117,12 +97,8 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
   }
 
   const https = await checkHttps({ request });
-  return { checked: checked + https.checked, errors: [...errors, ...https.errors] };
+  const own = result();
+  return { checked: own.checked + https.checked, errors: [...own.errors, ...https.errors] };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { checked, errors } = await checkPublication();
-  console.log(`${checked} verificações, ${errors.length} divergências.`);
-  for (const message of errors) console.error(message);
-  if (errors.length) process.exitCode = 1;
-}
+await runCheck(import.meta.url, checkPublication);

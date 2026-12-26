@@ -4,8 +4,6 @@ dist/
 .env
 .env.*
 !.env.example
-.superpowers/
-docs/superpowers/
 
 test-results/
 artifacts/divulgacao/
