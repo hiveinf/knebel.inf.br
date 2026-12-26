@@ -106,7 +106,9 @@ export async function checkPublication({ directory = 'dist', request = fetch } =
     await check(url, async response => {
       requireStatus(response, 200);
       const mime = 'image/' + expected.format;
-      if (response.headers.get('content-type')?.split(';')[0] !== mime) throw new Error('esperava ' + mime);
+      if (response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== mime) {
+        throw new Error('esperava ' + mime);
+      }
       const image = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
       if (image.width !== expected.width || image.height !== expected.height || image.format !== expected.format) {
         throw new Error('imagem diferente do formato ou das dimensões do build');

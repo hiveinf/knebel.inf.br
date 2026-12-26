@@ -80,13 +80,15 @@ for (const article of document.querySelectorAll('article')) {
     field.style.height = 'auto';
     field.style.height = (field.scrollHeight + 2) + 'px';
   }
-  fitText();
-  window.addEventListener('resize', fitText);
-  channel.onchange = () => {
+  function syncChannel() {
     field.value = copy + '\\n' + channel.value;
     status.textContent = '';
     fitText();
-  };
+  }
+  syncChannel();
+  window.addEventListener('resize', fitText);
+  window.addEventListener('pageshow', syncChannel);
+  channel.onchange = syncChannel;
   article.querySelector('button').onclick = async () => {
     try {
       await navigator.clipboard.writeText(field.value);

@@ -1,10 +1,10 @@
-const CREDENTIAL = /\b(senha|password|passphrase|secret|chave|api[_-]?key|pin|token)\s*[:=]\s*\S+|\bbearer\s+[A-Za-z0-9._-]{8,}/i;
+const CREDENTIAL = /\b(senha|password|passphrase|secret|chave|api[_-]?key|pin|token)[ \t]*[:=][ \t]*\S+|\bbearer[ \t]+[A-Za-z0-9._-]{8,}/i;
 const CPF_CANDIDATE = /(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g;
-const CARD_CANDIDATE = /(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g;
+const DIGIT_RUN = /(?<![\d+])\d+(?:-\d+)*(?:[ \t]+\d+(?:-\d+)*)*/g;
 
 function isValidCpf(raw: string) {
   const digits = raw.replace(/\D/g, '');
-  if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+  if (/^(\d)\1{10}$/.test(digits)) return false;
   for (const size of [9, 10]) {
     let sum = 0;
     for (let i = 0; i < size; i++) sum += Number(digits[i]) * (size + 1 - i);
@@ -14,9 +14,8 @@ function isValidCpf(raw: string) {
   return true;
 }
 
-function isValidLuhn(raw: string) {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length < 13 || digits.length > 19) return false;
+function isValidLuhn(digits: string) {
+  if (/^0+$/.test(digits)) return false;
   let sum = 0;
   let alternate = false;
   for (let i = digits.length - 1; i >= 0; i--) {
@@ -31,15 +30,44 @@ function isValidLuhn(raw: string) {
   return sum % 10 === 0;
 }
 
-export function hasSensitivePattern(text: string) {
+function isCardGroups(groups: string[]) {
+  if (groups.length === 1) return groups[0].length >= 13 && groups[0].length <= 19;
+  const total = groups.reduce((sum, group) => sum + group.length, 0);
+  if (total < 13 || total > 19) return false;
+  return groups.slice(0, -1).every(group => group.length >= 4 && group.length <= 6) &&
+    groups.at(-1)!.length <= 6;
+}
+
+function hasCardNumber(text: string) {
+  for (const [run] of text.matchAll(DIGIT_RUN)) {
+    const tokens = run.split(/[ \t]+/);
+    for (const token of tokens) {
+      if (!token.includes('-')) continue;
+      const parts = token.split('-');
+      if (isCardGroups(parts) && isValidLuhn(parts.join(''))) return true;
+    }
+    for (let start = 0; start < tokens.length; start++) {
+      if (tokens[start].includes('-')) continue;
+      let digits = '';
+      const groups: string[] = [];
+      for (let end = start; end < tokens.length && !tokens[end].includes('-'); end++) {
+        const group = tokens[end];
+        groups.push(group);
+        digits += group;
+        if (digits.length > 19) break;
+        if (isCardGroups(groups) && isValidLuhn(digits)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function hasSensitivePattern(text: string) {
   if (CREDENTIAL.test(text)) return true;
   for (const match of text.matchAll(CPF_CANDIDATE)) {
     if (isValidCpf(match[0])) return true;
   }
-  for (const match of text.matchAll(CARD_CANDIDATE)) {
-    if (isValidLuhn(match[0])) return true;
-  }
-  return false;
+  return hasCardNumber(text);
 }
 
 export function initSupportTriage() {

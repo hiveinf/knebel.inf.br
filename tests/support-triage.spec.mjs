@@ -48,6 +48,8 @@ test('monta o relato estruturado, copia e gera link mailto nos dois idiomas', as
     const mailto = section.locator('[data-triage-mailto]');
     await expect(mailto).toHaveText(mailtoLabel);
     await expect(copyBtn).toBeDisabled();
+    expect(await copyBtn.evaluate(el => getComputedStyle(el).fontWeight)).toBe('600');
+    expect(await mailto.evaluate(el => getComputedStyle(el).fontWeight)).toBe('600');
     await expect(mailto).toHaveAttribute('role', 'link');
     await expect(mailto).toHaveAttribute('aria-disabled', 'true');
 
@@ -86,6 +88,10 @@ test('bloqueia cópia e envio quando detecta senha, CPF válido ou cartão, sem 
     'CPF 529.982.247-25',
     'CPF 52998224725',
     'Cartão 4111 1111 1111 1111',
+    'Cartão 4111 1111 1111 1111 123',
+    'Cartão 4111 1111 1111 1111 08/28',
+    'Erro 500 4111 1111 1111 1111',
+    'Cartão 4111-1111-1111-1111 123',
   ]) {
     await screen.fill(risky);
     await expect(alert).toContainText('Remova dados sensíveis');
@@ -97,13 +103,23 @@ test('bloqueia cópia e envio quando detecta senha, CPF válido ou cartão, sem 
 
   for (const safe of [
     'Erro em 2026-12-20 14-30-00 ao salvar arquivo',
+    'Erro em 2026-12-20 14-30-06 ao salvar arquivo',
     'Contato +55 55 99999-8888 sem áudio no aplicativo',
+    'Contato +55 55 99999-8881 sem áudio no aplicativo',
+    'Código 0000 0000 0000 0000 sem erro',
+    'Protocolo 4111-1111-1111-1111-0000',
   ]) {
     await screen.fill(safe);
     await expect(alert).toBeEmpty();
     await expect(copyBtn).toBeEnabled();
     expect(await mailto.getAttribute('href')).toMatch(/^mailto:contato@knebel\.inf\.br\?subject=/);
   }
+
+  await screen.fill('');
+  await section.locator('#triage-tool').fill('Erro de senha:');
+  await section.locator('#triage-tried').fill('Abrir o sistema');
+  await expect(alert).toBeEmpty();
+  await expect(copyBtn).toBeEnabled();
 });
 
 test('seleciona o relato manualmente quando a área de transferência é bloqueada', async ({ page }) => {

@@ -98,6 +98,12 @@ test('o índice troca o link, funciona em tela estreita e permite copiar sem per
   await card.locator('select').selectOption({ label: 'Parceiros' });
   const updated = await field.inputValue();
   expect(updated).toBe(initial.replace('linkedin&utm_medium=social', 'partners&utm_medium=referral'));
+  await card.evaluate(article => {
+    const textarea = article.querySelector('textarea');
+    textarea.value = textarea.defaultValue;
+    window.dispatchEvent(new PageTransitionEvent('pageshow'));
+  });
+  expect(await field.inputValue()).toBe(updated);
   await card.locator('button').click();
   await expect(card.getByRole('status')).toContainText('selecionado');
   expect(await field.evaluate(el => el instanceof HTMLTextAreaElement &&

@@ -28,8 +28,19 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
     return true;
   }
 
+  function referrerOrigin() {
+    if (!document.referrer) return '';
+    try {
+      const { origin } = new URL(document.referrer);
+      return origin === 'null' ? '' : origin;
+    } catch {
+      return '';
+    }
+  }
+
   function enable() {
     if (enabled || location.origin !== canonical.origin) return;
+    const pageReferrer = referrerOrigin();
     enabled = true;
     window[disabledKey] = false;
 
@@ -56,7 +67,7 @@ export function createAnalytics(measurementId: string, canonical: URL, page: str
       cookie_update: false,
       cookie_flags: 'SameSite=Lax;Secure',
       page_location: canonical.href,
-      page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+      page_referrer: pageReferrer,
       ...campaignFields(new URLSearchParams(location.search)),
     };
     // Apply settings before gtag('js') so Google Tag's auto-init respects send_page_view and page_location.

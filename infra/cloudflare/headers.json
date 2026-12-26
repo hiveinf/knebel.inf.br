@@ -1,7 +1,7 @@
 {
   "ref": "knebel_site_security_headers",
   "description": "Knebel & Knebel - Cabeçalhos de segurança para o site institucional",
-  "expression": "(http.host eq \"knebel.inf.br\")",
+  "expression": "(ssl and http.host eq \"knebel.inf.br\")",
   "action": "rewrite",
   "action_parameters": {
     "headers": {

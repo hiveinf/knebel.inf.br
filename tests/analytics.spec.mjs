@@ -176,6 +176,11 @@ test.describe('com ID', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/en/');
     const settings = page.getByRole('button', { name: 'Cookie settings' });
+    await page.getByRole('button', { name: 'Decline' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeFocused();
+    await expect(settings).toHaveAttribute('aria-expanded', 'false');
+    await settings.click();
     await page.getByRole('button', { name: 'Decline' }).click();
     await settings.focus();
     await page.keyboard.press('Enter');
@@ -313,5 +318,23 @@ test.describe('com ID', () => {
       ['event', 'service_click', expect.objectContaining({ link_position: 'related', selected_service: 'consulting' })],
     ]);
     expect(JSON.stringify(events)).not.toMatch(/private|email-protection|@|subject/);
+  });
+
+  test('trata referrer opaco ou inválido sem enviar null literal nem travar a inicialização', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route(tag, route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    for (const fakeReferrer of ['android-app://com.google.android.googlequicksearchbox/', 'not a valid url']) {
+      await page.addInitScript(value => {
+        Object.defineProperty(document, 'referrer', { configurable: true, get: () => value });
+      }, fakeReferrer);
+      await page.goto('/pt/');
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.getByRole('button', { name: 'Aceitar' }).click();
+      const setEntry = (await commands(page)).find(([name]) => name === 'set');
+      expect(setEntry[1].page_referrer).toBe('');
+    }
+    expect(errors).toEqual([]);
   });
 });

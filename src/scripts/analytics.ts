@@ -14,6 +14,7 @@ export function initAnalytics() {
   const measurementId = banner.dataset.analytics!;
   const storageKey = 'knebel:analytics:v1:' + measurementId;
   const preferenceLifetime = 180 * 86400 * 1000;
+  const clockSkewTolerance = 5 * 60 * 1000;
   const analytics = createAnalytics(measurementId, canonical, banner.dataset.page!);
   const acceptText = accept.textContent!;
   const declineText = decline.textContent!;
@@ -31,7 +32,8 @@ export function initAnalytics() {
       if (value === null) return null;
       const saved = JSON.parse(value);
       const now = Date.now();
-      if (Number.isSafeInteger(saved?.expires) && saved.expires > now && saved.expires <= now + preferenceLifetime &&
+      if (Number.isSafeInteger(saved?.expires) && saved.expires > now &&
+          saved.expires <= now + preferenceLifetime + clockSkewTolerance &&
           (saved.choice === 'granted' || saved.choice === 'denied')) return saved;
     } catch {
       // A corrupt preference is not consent.
@@ -54,11 +56,12 @@ export function initAnalytics() {
   let openedFromSettings = false;
 
   function showBanner(show: boolean) {
+    const restoreFocus = !show && (openedFromSettings || banner.contains(document.activeElement));
     banner.hidden = !show;
     settings.setAttribute('aria-expanded', String(show));
     if (!show) {
       banner.querySelector('details')!.open = false;
-      if (openedFromSettings) settings.focus();
+      if (restoreFocus) settings.focus();
       openedFromSettings = false;
     }
   }

@@ -32,7 +32,7 @@ const service = toolService('calculator');
     <section>
       <h2>{t.nextTitle}</h2>
       <p>{t.next}</p>
-      <a href={pagePath(service, lang)} data-service={service}>{services.items[service].title} →</a>
+      <a href={pagePath(service, lang)} data-service={service}>{services.items[service].title} <span aria-hidden="true">→</span></a>
       <ContactLink label={t.action} position="calculator" />
     </section>
   </div>

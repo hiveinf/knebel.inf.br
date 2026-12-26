@@ -7,7 +7,19 @@
     "cache": true,
     "edge_ttl": {
       "mode": "override_origin",
-      "default": 31536000
+      "status_code_ttl": [
+        {
+          "status_code": 200,
+          "value": 31536000
+        },
+        {
+          "status_code_range": {
+            "from": 400,
+            "to": 599
+          },
+          "value": -1
+        }
+      ]
     },
     "browser_ttl": {
       "mode": "override_origin",
