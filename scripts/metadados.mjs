@@ -44,8 +44,10 @@ export function metadata(html) {
       }
     }
     if (node.tagName === 'meta') {
-      const key = attrs.name ?? attrs.property;
-      if (['description', 'robots', 'googlebot'].includes(key) || /^(og|twitter):/.test(key)) fields[key] = attrs.content;
+      const key = (attrs.name ?? attrs.property)?.toLowerCase();
+      if (key && (['description', 'robots', 'googlebot'].includes(key) || /^(og|twitter):/.test(key))) {
+        fields[key] = attrs.content;
+      }
     }
     if (attrs['data-analytics']) fields.analytics = attrs['data-analytics'];
   });

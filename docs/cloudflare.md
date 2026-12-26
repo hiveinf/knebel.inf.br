@@ -18,10 +18,12 @@ Na conferência de `https://knebel.inf.br` em 20/12/2026:
 
 - [headers.json](../infra/cloudflare/headers.json): regra de transformação de
   cabeçalhos de resposta (`http_response_headers_transform`) restrita a
-  `http.host eq "knebel.inf.br"`, sem afetar outros subdomínios da zona.
+  `ssl and http.host eq "knebel.inf.br"`, sem afetar outros subdomínios da zona
+  nem enviar HSTS em HTTP simples.
 - [cache.json](../infra/cloudflare/cache.json): regra de cache
   (`http_request_cache_settings`) restrita a `/_astro/` em `knebel.inf.br`,
-  com TTL de 1 ano (31.536.000 s) na borda e no navegador.
+  com TTL de 1 ano (31.536.000 s) apenas para respostas `200` (sem armazenar
+  `4xx` e `5xx` na borda) e no navegador.
 
 A `Content-Security-Policy` libera apenas a própria origem (`'self'`), scripts
 inline exigidos pelo redirecionamento da raiz e pelo decodificador do proxy, e
@@ -43,14 +45,15 @@ referenciado no HTML publicado, sem executar scripts nem seguir redirecionamento
 
 1. **Cabeçalhos de segurança**:
    - No painel do Cloudflare -> zona `knebel.inf.br` -> **Rules -> Transform Rules -> Modify Response Header**.
-   - Crie uma regra com o filtro `(http.host eq "knebel.inf.br")` e os seis
+   - Crie uma regra com o filtro `(ssl and http.host eq "knebel.inf.br")` e os seis
      cabeçalhos de [headers.json](../infra/cloudflare/headers.json), ou adicione
      via API na fase `http_response_headers_transform` preservando outras regras.
 2. **Cache imutável para `/_astro/`**:
    - Em **Rules -> Cache Rules**, crie uma regra com o filtro
      `(http.host eq "knebel.inf.br" and starts_with(http.request.uri.path, "/_astro/"))`.
-   - Ative **Eligible for cache**, defina **Edge TTL** e **Browser TTL** como
-     **Override origin** com `31536000` segundos (1 ano), conforme
+   - Ative **Eligible for cache**, defina **Edge TTL** por código de status
+     (`200` com `31536000` segundos e `400` a `599` sem cache) e **Browser TTL**
+     como **Override origin** com `31536000` segundos (1 ano), conforme
      [cache.json](../infra/cloudflare/cache.json).
 3. **Alinhamento do Cloudflare Web Analytics (recomendado: desligar)**:
    - Como o site já opera com GA4 sob consentimento prévio, desative a injeção

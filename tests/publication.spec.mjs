@@ -205,7 +205,7 @@ test('as regras propostas de cabeçalhos e cache restringem o escopo ao domínio
   const headersRule = JSON.parse(readFileSync('infra/cloudflare/headers.json', 'utf8'));
   const cacheRule = JSON.parse(readFileSync('infra/cloudflare/cache.json', 'utf8'));
   const { hostname } = new URL(origin);
-  expect(headersRule.expression).toBe(`(http.host eq "${hostname}")`);
+  expect(headersRule.expression).toBe(`(ssl and http.host eq "${hostname}")`);
   expect(headersRule.action).toBe('rewrite');
   const set = headersRule.action_parameters.headers;
   expect(set['Strict-Transport-Security'].value).toBe('max-age=31536000');
@@ -219,7 +219,13 @@ test('as regras propostas de cabeçalhos e cache restringem o escopo ao domínio
 
   expect(cacheRule.expression).toBe(`(http.host eq "${hostname}" and starts_with(http.request.uri.path, "/_astro/"))`);
   expect(cacheRule.action).toBe('set_cache_settings');
-  expect(cacheRule.action_parameters.edge_ttl).toEqual({ mode: 'override_origin', default: 31536000 });
+  expect(cacheRule.action_parameters.edge_ttl).toEqual({
+    mode: 'override_origin',
+    status_code_ttl: [
+      { status_code: 200, value: 31536000 },
+      { status_code_range: { from: 400, to: 599 }, value: -1 },
+    ],
+  });
   expect(cacheRule.action_parameters.browser_ttl).toEqual({ mode: 'override_origin', default: 31536000 });
 });
 
@@ -253,13 +259,32 @@ test('confere cabeçalhos de segurança, cache longo em /_astro/ e detecta beaco
   });
   const failures = bad.errors.join('\n');
   expect(failures).toMatch(/\/pt\/ .*Strict-Transport-Security/);
+  expect(failures).toMatch(/\/pt\/ .*X-Content-Type-Options/);
+  expect(failures).toMatch(/\/pt\/ .*Content-Security-Policy/);
   expect(failures).toMatch(/\/en\/ .*Cloudflare Web Analytics/);
   expect(failures).toMatch(/\/_astro\/.*Cache-Control curto/);
 
   const noAsset = await checkHeaders({
     request: async () => new Response('<html></html>', { headers: goodHeaders }),
   });
-  expect(noAsset.errors.join('\n')).toMatch(/nenhum arquivo \/_astro\//);
+  expect(noAsset.errors).toEqual([`${origin}/pt/ - nenhum arquivo /_astro/ encontrado no HTML para conferir cache`]);
+});
+
+test('detecta meta robots/googlebot em maiúsculas e aceita Content-Type de imagem normalizado', async () => {
+  const baseline = published('dist');
+  const { errors } = await checkPublication({ request: async (input, options) => {
+    const response = await baseline(input, options);
+    const url = new URL(input);
+    if (url.origin !== origin) return response;
+    if (url.pathname === '/en/') {
+      return new Response((await response.text()).replace('</head>', '<meta name="ROBOTS" content="noindex"></head>'));
+    }
+    if (url.pathname === '/og-image.jpg') {
+      return new Response(await response.arrayBuffer(), { headers: { 'content-type': 'Image/JPEG ; charset=binary' } });
+    }
+    return response;
+  } });
+  expect(errors).toEqual([`${origin}/en/ - diferenças em robots`]);
 });
 
 test('detecta ausência ou divergência em site.webmanifest, llms.txt e link de manifesto', async () => {

@@ -43,6 +43,7 @@ test('a conferência de cabeçalhos mantém o erro de status ou de HSTS se o des
   expect(cancelled).toHaveLength(checked);
   expect(errors).toContain(`${origin}/pt/ - HTTP 503, esperado 200`);
   expect(errors).toContain(`${origin}/en/ - Strict-Transport-Security ausente ou menor que 1 ano`);
+  expect(errors.join('\n')).not.toContain('nenhum arquivo /_astro/');
 });
 
 test('HTTPS descarta as 12 respostas, aceita 301 e 308 e preserva a falha HTTP', async () => {
