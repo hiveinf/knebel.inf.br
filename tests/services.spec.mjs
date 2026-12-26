@@ -37,7 +37,7 @@ test('o pedido por e-mail indica o serviço escolhido, com orientações e links
       const article = page.locator('main article');
       await expect(article.locator('h1')).toBeVisible();
       await expect(article.locator('a[href="#contato"]')).toBeVisible();
-      await expect(article.locator('ul li')).toHaveCount(3);
+      await expect(article.locator('#copy-questions li')).toHaveCount(3);
       const mail = await page.locator('#contato a.general').getAttribute('href');
       const subject = new URL(mail).searchParams.get('subject');
       expect(subject).toBeTruthy();
@@ -57,6 +57,7 @@ test('os dados estruturados identificam o serviço, o prestador e o caminho vis�
       const find = type => graph.find(node => node['@type'] === type);
       const service = find('Service');
       expect(service).toMatchObject({
+        '@id': origin + path + '#service',
         url: origin + path,
         provider: { '@id': find('Organization')['@id'] },
         description: await page.locator('article header p').textContent(),

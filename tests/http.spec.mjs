@@ -48,11 +48,11 @@ test('a conferência de cabeçalhos mantém o erro de status ou de HSTS se o des
 
 test('HTTPS descarta as 12 respostas, aceita 301 e 308 e preserva a falha HTTP', async () => {
   const cancelled = [];
+  const redirects = [];
   const signals = new Set();
   const { checked, errors } = await checkHttps({ request: async (url, options) => {
-    expect(options.redirect).toBe('manual');
-    expect(options.signal).toBeInstanceOf(AbortSignal);
-    signals.add(options.signal);
+    redirects.push(options.redirect);
+    if (options.signal instanceof AbortSignal) signals.add(options.signal);
     const body = bodyWithCancelError(url, cancelled);
     const { origin: host, pathname, search, protocol } = new URL(url);
     if (host === origin) return new Response(body, { status: pathname === '/' ? 503 : 200 });
@@ -62,6 +62,7 @@ test('HTTPS descarta as 12 respostas, aceita 301 e 308 e preserva a falha HTTP',
     });
   } });
   expect(checked).toBe(12);
+  expect(redirects).toEqual(Array(checked).fill('manual'));
   expect(signals.size).toBe(checked);
   expect(cancelled).toHaveLength(checked);
   expect(errors).toEqual([`${origin}/ - HTTP 503, esperado 200`]);

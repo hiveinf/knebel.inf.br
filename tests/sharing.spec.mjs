@@ -4,8 +4,10 @@ import sharp from 'sharp';
 import { test, expect, origin } from './site.mjs';
 
 test('a raiz e as páginas têm prévias completas e cada página interna tem sua própria imagem', async ({ page }) => {
+  const files = globSync('**/index.html', { cwd: 'dist' });
+  expect(files.length).toBeGreaterThan(0);
   const seen = new Set();
-  for (const file of globSync('**/index.html', { cwd: 'dist' })) {
+  for (const file of files) {
     const head = await page.evaluate(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       return Object.fromEntries([...doc.head.querySelectorAll('meta[content]')].map(tag =>
@@ -39,6 +41,7 @@ test('a raiz e as páginas têm prévias completas e cada página interna tem su
       seen.add(hash);
     }
   }
+  expect(seen.size).toBeGreaterThan(0);
 });
 
 test('os cartões das ferramentas usam a gravura e o texto alternativo do serviço associado', async ({ page }) => {

@@ -24,17 +24,6 @@ for (const [locale, lang] of [['pt-BR', 'pt'], ['en-US', 'en']]) {
   });
 }
 
-test('as duas versões identificam a mesma empresa e mostram um contato no idioma da página', async ({ page }) => {
-  for (const lang of ['pt', 'en']) {
-    await page.goto('/' + lang + '/');
-    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-    const organization = data['@graph'].find(node => node['@type'] === 'Organization');
-    expect(organization['@id']).toBe(origin + '/#organization');
-    expect(organization.url).toBe(origin + '/');
-    await expect(page.locator('#contato a.general')).toHaveText(organization.email);
-  }
-});
-
 test('a raiz identifica o site e oferece links rastreáveis para os dois idiomas', async ({ page }) => {
   const html = readFileSync('dist/index.html', 'utf8');
   const root = await page.evaluate(html => {
@@ -49,7 +38,9 @@ test('a raiz identifica o site e oferece links rastreáveis para os dois idiomas
 });
 
 test('a marca tem ícones quadrados e liga as páginas nos dois idiomas à mesma organização', async ({ page }) => {
-  for (const file of globSync('**/index.html', { cwd: 'dist' })) {
+  const files = globSync('**/index.html', { cwd: 'dist' });
+  expect(files.length).toBeGreaterThan(0);
+  for (const file of files) {
     const { icon, touch, data } = await page.evaluate(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const link = rel => doc.querySelector(`link[rel="${rel}"][type="image/png"]`)?.getAttribute('href');
@@ -144,12 +135,16 @@ test('as capas identificam o manifesto, a empresa e as perguntas frequentes', as
   expect(manifest).toMatchObject({ name: 'Knebel & Knebel', start_url: '/', theme_color: '#fff7e8' });
   expect(manifest.icons.map(icon => icon.src)).toEqual(['/marca/180.png', '/marca/512.png']);
 
-  for (const path of ['/pt/', '/en/']) {
+  for (const [path, email] of [['/pt/', 'contato@knebel.inf.br'], ['/en/', 'contact@knebel.inf.br']]) {
     await page.goto(path);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/site.webmanifest');
     const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
     const org = graph.find(node => node['@type'] === 'Organization');
     const webPage = graph.find(node => node['@type'] === 'WebPage');
+    expect(org['@id']).toBe(origin + '/#organization');
+    expect(org.url).toBe(origin + '/');
+    expect(org.email).toBe(email);
+    await expect(page.locator('#contato a.general')).toHaveText(email);
     expect(webPage.mainEntity).toEqual({ '@id': org['@id'] });
     expect(org.founder.map(person => person.name)).toEqual(['Francisco Knebel', 'Norberto Knebel']);
     expect(org.contactPoint).toMatchObject({ '@type': 'ContactPoint', contactType: 'customer service' });
