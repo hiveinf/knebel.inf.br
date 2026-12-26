@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import config from '../astro.config.mjs';
 import { locales, pagePath, pages } from '../src/i18n/routes.ts';
 import { campaignURL } from './links.mjs';
-import { metadata } from './metadados.mjs';
+import { metadata, pageIdentity } from './metadados.mjs';
 import { copy } from './divulgacao/textos.mjs';
 import { renderIndex } from './divulgacao/indice.mjs';
 
@@ -29,7 +29,7 @@ async function verifyDestination(request, canonical, locale) {
       await response.body?.cancel();
       return 'HTTP ' + response.status;
     }
-    const actual = metadata(await response.text());
+    const actual = pageIdentity(await response.text());
     if (actual.canonical !== canonical) return 'URL canônica diferente';
     if (actual.lang !== locale) return 'idioma diferente';
   } catch {
