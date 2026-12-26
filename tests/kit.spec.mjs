@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import jsQR from 'jsqr';
 import sharp from 'sharp';
-import { test, expect, origin } from './site.mjs';
+import { test, expect, origin, fakeClipboard, GA4_ID } from './site.mjs';
 import { createKit } from '../scripts/divulgacao.mjs';
 import { pagePath, pages, locales } from '../src/i18n/routes.ts';
 import { campaignFields, campaigns } from '../src/lib/campaigns.ts';
@@ -35,14 +35,15 @@ test('o pacote completo contém textos, cartões e QR legíveis para todas as p�
     }
   }
   const indexHtml = strFromU8(files['index.html']);
-  expect(indexHtml).not.toMatch(/googletagmanager|G-0000000000|dataLayer|>undefined</);
+  expect(indexHtml).not.toMatch(new RegExp(`googletagmanager|${GA4_ID}|dataLayer|>undefined<`));
   expect(indexHtml).toContain('>Comparador<');
 });
 
 test('o pacote de destinos publicados exige resposta 200, idioma e canônica e não segue redirecionamentos', async () => {
   const seen = [];
+  const redirects = [];
   const result = await createKit({ request: async (url, options) => {
-    expect(options.redirect).toBe('manual');
+    redirects.push(options.redirect);
     const { origin: host, pathname, search } = new URL(url);
     seen.push([host, search]);
     if (pathname === '/pt/' || pathname === '/en/') return new Response(readFileSync('dist' + pathname + 'index.html'));
@@ -54,9 +55,18 @@ test('o pacote de destinos publicados exige resposta 200, idioma e canônica e n
     }
     return new Response('indisponível', { status: 404 });
   } });
-  expect(seen).toEqual(Array(pages.length * Object.keys(locales).length).fill([origin, '']));
+  const totalRoutes = pages.length * Object.keys(locales).length;
+  expect(redirects).toEqual(Array(totalRoutes).fill('manual'));
+  expect(seen).toEqual(Array(totalRoutes).fill([origin, '']));
   expect(result.included.sort()).toEqual(['/en/', '/pt/']);
-  expect(result.skipped).toHaveLength(pages.length * Object.keys(locales).length - 2);
+  expect(result.skipped).toHaveLength(totalRoutes - 2);
+  expect(Object.fromEntries(result.skipped.map(({ path, reason }) => [path, reason]))).toMatchObject({
+    '/pt/software-sob-medida/': 'HTTP 301',
+    '/en/custom-software/': 'URL canônica diferente',
+    '/en/it-consulting/': 'não foi possível confirmar o destino',
+    '/pt/consultoria-em-ti/': 'idioma diferente',
+    '/pt/suporte-tecnico-remoto/': 'HTTP 404',
+  });
   const files = unzipSync(result.archive);
   expect(Object.keys(files).every(file => file === 'index.html' || file.includes('/home/'))).toBe(true);
   expect(strFromU8(files['index.html'])).not.toContain('software-sob-medida');
@@ -85,11 +95,11 @@ test('o índice troca o link, funciona em tela estreita e permite copiar sem per
       body: Buffer.from(files[path]),
     });
   });
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await fakeClipboard(page, 'unavailable');
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/kit/index.html');
   expect(requests.every(url => url.startsWith(origin + '/kit/'))).toBe(true);
-  expect(await page.evaluate(() => [...document.images].every(image => image.naturalWidth > 0))).toBe(true);
+  expect(await page.evaluate(() => document.images.length > 0 && [...document.images].every(image => image.naturalWidth > 0))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   const card = page.locator('#en article').first();
   const field = card.locator('textarea');

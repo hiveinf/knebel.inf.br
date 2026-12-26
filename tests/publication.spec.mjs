@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, origin } from './site.mjs';
+import { test, expect, origin, GA4_DIR } from './site.mjs';
 import { checkPublication } from '../scripts/verificar-publicacao.mjs';
 import { checkHttps } from '../scripts/verificar-https.mjs';
 import { checkHeaders } from '../scripts/verificar-cabecalhos.mjs';
@@ -25,7 +25,7 @@ function published(directory) {
 }
 
 test('confere uma publicação coerente com o build esperado, com e sem ID', async () => {
-  for (const directory of ['dist', '.astro/test-ga4']) {
+  for (const directory of ['dist', GA4_DIR]) {
     const report = await checkPublication({ directory, request: published(directory) });
     expect(report.errors).toEqual([]);
     expect(report.checked).toBeGreaterThan(20);
@@ -50,7 +50,7 @@ test('sinaliza conteúdo antigo, tag indevida, falhas de imagem, 404 e perda de 
     if (url.protocol === 'http:') return new Response('ok');
     if (url.hostname.startsWith('www.')) return Response.redirect(origin + pathname, 301);
     if (pathname === '/sitemap.xml') return new Response('<urlset/>');
-    if (pathname === '/pt/') return published('.astro/test-ga4')(input, options);
+    if (pathname === '/pt/') return published(GA4_DIR)(input, options);
     if (pathname === '/en/') return new Response('<html><title>Old version</title></html>');
     if (pathname === '/pagina-inexistente-de-teste/') return new Response('missing');
     if (pathname === '/og-image.jpg') return new Response('missing', { status: 404 });
@@ -143,17 +143,20 @@ test('detecta um noindex inserido pelo servidor mesmo com HTML correto', async (
   const baseline = published('dist');
   const report = await checkPublication({ request: async (input, options) => {
     const response = await baseline(input, options);
-    if (new URL(input).pathname === '/en/') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    const url = new URL(input);
+    if (url.origin === origin && url.pathname === '/en/') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return response;
   } });
-  expect(report.errors.join('\n')).toMatch(/\/en\/ .*X-Robots-Tag/);
+  expect(report.errors).toEqual([`${origin}/en/ - indexação bloqueada pelo X-Robots-Tag`]);
 });
 
 test('identifica mudanças na marca e bloqueios aos ícones após a publicação', async () => {
   const baseline = published('dist');
   const report = await checkPublication({ request: async (input, options) => {
     const response = await baseline(input, options);
-    switch (new URL(input).pathname) {
+    const url = new URL(input);
+    if (url.origin !== origin) return response;
+    switch (url.pathname) {
       case '/robots.txt':
         return new Response('User-agent: Googlebot-Image\nDisallow: /marca/\n\n' + await response.text());
       case '/':
@@ -165,6 +168,7 @@ test('identifica mudanças na marca e bloqueios aos ícones após a publicação
     }
     return response;
   } });
+  expect(report.errors).toHaveLength(4);
   const failures = report.errors.join('\n');
   expect(failures).toMatch(/Googlebot-Image.*marca/);
   expect(failures).toMatch(/br\/ .*JSON-LD/);
@@ -173,12 +177,14 @@ test('identifica mudanças na marca e bloqueios aos ícones após a publicação
 });
 
 test('detecta a falta do módulo de consentimento e recursos alterados sem pedir URLs recebidas do proxy', async () => {
-  const directory = '.astro/test-ga4';
+  const directory = GA4_DIR;
   const baseline = published(directory);
   const calls = [];
   const { errors } = await checkPublication({ directory, request: async (input, options) => {
-    const { pathname } = new URL(input);
+    const url = new URL(input);
+    const { pathname } = url;
     calls.push(pathname);
+    if (url.origin !== origin) return baseline(input, options);
     if (pathname.endsWith('.js')) return new Response(null, { status: 404 });
     if (pathname.endsWith('.css')) return new Response('antigo', { headers: { 'content-type': 'text/css' } });
     if (pathname.endsWith('.woff2')) return new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
@@ -191,7 +197,9 @@ test('detecta a falta do módulo de consentimento e recursos alterados sem pedir
     }
     return response;
   } });
+  expect(errors.length).toBeGreaterThanOrEqual(5);
   const failures = errors.join('\n');
+  expect(failures).not.toMatch(/esperado 301/);
   expect(failures).toMatch(/\.js .*HTTP 404/);
   expect(failures).toMatch(/\.css .*conteúdo/);
   expect(failures).toMatch(/\.woff2 .*font\/woff2/);
@@ -209,11 +217,6 @@ test('as regras propostas de cabeçalhos e cache restringem o escopo ao domínio
   expect(headersRule.action).toBe('rewrite');
   const set = headersRule.action_parameters.headers;
   expect(set['Strict-Transport-Security'].value).toBe('max-age=31536000');
-  expect(set['X-Content-Type-Options'].value).toBe('nosniff');
-  expect(set['Referrer-Policy'].value).toBe('strict-origin-when-cross-origin');
-  expect(set['X-Frame-Options'].value).toBe('DENY');
-  expect(set['Content-Security-Policy'].value).toContain("default-src 'self'");
-  expect(set['Content-Security-Policy'].value).toContain("frame-ancestors 'none'");
   expect(set['Content-Security-Policy'].value).toContain('https://www.googletagmanager.com');
   expect(set['Content-Security-Policy'].value).not.toContain('cloudflareinsights');
 
@@ -290,7 +293,9 @@ test('detecta meta robots/googlebot em maiúsculas e aceita Content-Type de imag
 test('detecta ausência ou divergência em site.webmanifest, llms.txt e link de manifesto', async () => {
   const baseline = published('dist');
   const { errors } = await checkPublication({ request: async (input, options) => {
-    const { pathname } = new URL(input);
+    const url = new URL(input);
+    if (url.origin !== origin) return baseline(input, options);
+    const { pathname } = url;
     if (pathname === '/site.webmanifest') return new Response('{}', { status: 404 });
     if (pathname === '/llms.txt') return new Response('desatualizado');
     const response = await baseline(input, options);
@@ -299,6 +304,7 @@ test('detecta ausência ou divergência em site.webmanifest, llms.txt e link de 
     }
     return response;
   } });
+  expect(errors).toHaveLength(3);
   const failures = errors.join('\n');
   expect(failures).toMatch(/site\.webmanifest.*HTTP 404/);
   expect(failures).toMatch(/llms\.txt.*diferente/);

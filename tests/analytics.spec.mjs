@@ -1,26 +1,35 @@
 import { globSync, readFileSync } from 'node:fs';
-import { test, expect, origin } from './site.mjs';
+import {
+  test,
+  expect,
+  origin,
+  dataLayerCommands as commands,
+  GA4_DIR,
+  GA4_ID as id,
+  INVALID_GA4_DIR,
+  ANALYTICS_LEAK_RE,
+} from './site.mjs';
 
-const id = 'G-0000000000';
 const tag = 'https://www.googletagmanager.com/gtag/js?id=' + id;
 
-async function commands(page) {
-  return page.evaluate(() => (window.dataLayer ?? []).map(args => [...args]));
+function trackExternal(page) {
+  const external = [];
+  page.on('request', request => {
+    if (new URL(request.url()).origin !== origin) external.push(request.url());
+  });
+  return external;
 }
 
-for (const [scenario, directory] of [['sem ID', 'dist'], ['ID inválido', '.astro/test-invalid']]) {
+for (const [scenario, directory] of [['sem ID', 'dist'], ['ID inválido', INVALID_GA4_DIR]]) {
   test.describe(scenario, () => {
     test.use({ directory });
 
     test('as páginas não incluem integração, aviso ou controle de cookies', async ({ page }) => {
       for (const file of globSync('**/*.{html,js}', { cwd: directory })) {
         const content = readFileSync(directory + '/' + file, 'utf8');
-        expect(content, file).not.toMatch(/googletagmanager|google-analytics|Google Analytics|G-0000000000|GTM-INVALID|dataLayer|analytics_storage/);
+        expect(content, file).not.toMatch(ANALYTICS_LEAK_RE);
       }
-      const external = [];
-      page.on('request', request => {
-        if (new URL(request.url()).origin !== origin) external.push(request.url());
-      });
+      const external = trackExternal(page);
       for (const path of ['/pt/', '/en/it-consulting/', '/pt/calculadora-de-automacao/']) {
         await page.goto(path);
         await expect(page.locator('[data-analytics], [aria-controls="analytics"]')).toHaveCount(0);
@@ -34,7 +43,7 @@ for (const [scenario, directory] of [['sem ID', 'dist'], ['ID inválido', '.astr
 }
 
 test.describe('com ID', () => {
-  test.use({ directory: '.astro/test-ga4' });
+  test.use({ directory: GA4_DIR });
 
   test('fora do domínio HTTPS de produção não exibe o aviso nem coleta', async ({ page, directory }) => {
     await page.route('https://preview.invalid/**', route => {
@@ -49,10 +58,7 @@ test.describe('com ID', () => {
   });
 
   test('sem aceite, não carrega a tag e mantém a recusa nas outras páginas', async ({ page }) => {
-    const external = [];
-    page.on('request', request => {
-      if (new URL(request.url()).hostname !== 'knebel.inf.br') external.push(request.url());
-    });
+    const external = trackExternal(page);
     await page.goto('/pt/');
     await expect(page.getByRole('button', { name: 'Aceitar' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);

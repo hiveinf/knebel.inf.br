@@ -1,27 +1,7 @@
-import { test, expect } from './site.mjs';
+import { test, expect, fakeClipboard, stubGtm, dataLayerCommands, GA4_DIR } from './site.mjs';
 
 const pt = '/pt/suporte-tecnico-remoto/';
 const en = '/en/remote-it-support/';
-
-async function fakeClipboard(page, permission = 'granted') {
-  await page.addInitScript(permission => {
-    window.copies = [];
-    window.pendingCopies = [];
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: async text => {
-          if (permission === 'denied') throw new Error('blocked');
-          if (permission === 'pending') {
-            const request = Promise.withResolvers();
-            window.pendingCopies.push(request);
-            await request.promise;
-          }
-          window.copies.push(text);
-        },
-      },
-    });
-  }, permission);
-}
 
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -29,7 +9,7 @@ test.describe('sem JavaScript', () => {
   test('mantém as três perguntas visíveis e oculta o construtor interativo', async ({ page }) => {
     for (const path of [pt, en]) {
       await page.goto(path);
-      await expect(page.locator('#copy-questions li')).toHaveCount(3);
+      await expect(page.locator('#copy-questions li:visible')).toHaveCount(3);
       await expect(page.locator('#support-triage')).toBeHidden();
     }
   });
@@ -37,9 +17,25 @@ test.describe('sem JavaScript', () => {
 
 test('monta o relato estruturado, copia e gera link mailto nos dois idiomas', async ({ page }) => {
   await fakeClipboard(page);
-  for (const [path, email, copyLabel, mailtoLabel, expectedHeading] of [
-    [pt, 'contato@knebel.inf.br', 'Copiar relato', 'Abrir no e-mail', 'Tipo de ajuda: Aprender uma tarefa ou treinar a equipe'],
-    [en, 'contact@knebel.inf.br', 'Copy summary', 'Open in email', 'Type of help: Learn a task or train the team'],
+  for (const [path, email, copyLabel, mailtoLabel, trainingOption, expectedHeading, expectedCopied] of [
+    [
+      pt,
+      'contato@knebel.inf.br',
+      'Copiar relato',
+      'Abrir no e-mail',
+      'Aprender uma tarefa ou treinar a equipe',
+      'Tipo de ajuda: Aprender uma tarefa ou treinar a equipe',
+      'Relato copiado.',
+    ],
+    [
+      en,
+      'contact@knebel.inf.br',
+      'Copy summary',
+      'Open in email',
+      'Learn a task or train the team',
+      'Type of help: Learn a task or train the team',
+      'Summary copied.',
+    ],
   ]) {
     await page.goto(path);
     const section = page.locator('#support-triage');
@@ -53,7 +49,7 @@ test('monta o relato estruturado, copia e gera link mailto nos dois idiomas', as
     await expect(mailto).toHaveAttribute('role', 'link');
     await expect(mailto).toHaveAttribute('aria-disabled', 'true');
 
-    await section.locator('input[type="radio"]').nth(1).check();
+    await section.getByRole('radio', { name: trainingOption }).check();
     await section.locator('#triage-tool').fill('LibreOffice Calc no Linux');
     await section.locator('#triage-tool').press('Enter');
     await expect(page).toHaveURL(path);
@@ -67,14 +63,13 @@ test('monta o relato estruturado, copia e gera link mailto nos dois idiomas', as
     expect(decodeURIComponent(href)).toContain('LibreOffice Calc no Linux');
 
     await copyBtn.click();
-    await expect(section.getByRole('status')).toContainText(/copiado|copied/i);
+    await expect(section.getByRole('status')).toHaveText(expectedCopied);
     expect(await page.evaluate(() => window.copies.at(-1))).toContain('Botão de exportar sumiu do menu');
     expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
   }
 });
 
 test('bloqueia cópia e envio quando detecta senha, CPF válido ou cartão, sem falso positivo em datas', async ({ page }) => {
-  await fakeClipboard(page);
   await page.goto(pt);
   const section = page.locator('#support-triage');
   const screen = section.locator('#triage-screen');
@@ -190,20 +185,19 @@ test('uma recusa tardia do relato preserva a seleção manual das perguntas', as
 });
 
 test.describe('com GA4 configurado', () => {
-  test.use({ directory: '.astro/test-ga4' });
+  test.use({ directory: GA4_DIR });
 
   test('copiar o relato não registra email_copy nem o texto digitado no dataLayer', async ({ page }) => {
     await fakeClipboard(page);
-    await page.route('https://www.googletagmanager.com/**', route =>
-      route.fulfill({ contentType: 'text/javascript', body: '' })
-    );
+    await stubGtm(page);
     await page.goto(pt);
     await page.getByRole('button', { name: 'Aceitar' }).click();
     const section = page.locator('#support-triage');
     await section.locator('#triage-tool').fill('ERP Interno XYZ-9988');
     await section.getByRole('button', { name: 'Copiar relato' }).click();
     await expect(section.getByRole('status')).toHaveText('Relato copiado.');
-    const serialized = await page.evaluate(() => JSON.stringify((window.dataLayer ?? []).map(a => [...a])));
-    expect(serialized).not.toMatch(/email_copy|ERP Interno|XYZ-9988/);
+    const commands = await dataLayerCommands(page);
+    expect(commands.some(([type, name]) => type === 'event' && name === 'page_view')).toBe(true);
+    expect(JSON.stringify(commands)).not.toMatch(/email_copy|ERP Interno|XYZ-9988/);
   });
 });

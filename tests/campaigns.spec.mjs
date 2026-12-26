@@ -1,17 +1,16 @@
 import { spawnSync } from 'node:child_process';
-import { test, expect, origin } from './site.mjs';
+import { test, expect, origin, stubGtm, GA4_DIR } from './site.mjs';
 
 function generate(...args) {
   return spawnSync(process.execPath, ['scripts/campanha.mjs', ...args], { encoding: 'utf8' });
 }
 
 test.describe('campanhas externas', () => {
-  test.use({ directory: '.astro/test-ga4' });
+  test.use({ directory: GA4_DIR });
 
   test('o gerador escolhe a rota e os três parâmetros usados pelo GA4 depois do aceite', async ({ page }) => {
-    await page.route('https://www.googletagmanager.com/**', route =>
-      route.fulfill({ contentType: 'text/javascript', body: '' })
-    );
+    await stubGtm(page);
+    let accepted = false;
     for (const [lang, id, source, medium, name, slug] of [
       ['pt', 'calculator', 'linkedin', 'social', 'automacao', 'calculadora-de-automacao'],
       ['pt', 'comparator', 'whatsapp', 'social', 'comparador', 'comparador-de-ferramentas'],
@@ -26,9 +25,10 @@ test.describe('campanhas externas', () => {
       expect(url).toBe(canonical + '?utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=' + name);
       await page.goto(url);
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', canonical);
-      if (source === 'linkedin') {
+      if (!accepted) {
         expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
-        await page.getByRole('button', { name: 'Aceitar' }).click();
+        await page.getByRole('button', { name: lang === 'pt' ? 'Aceitar' : 'Accept' }).click();
+        accepted = true;
       }
       const config = await page.evaluate(() => window.dataLayer.find(args => args[0] === 'config')[2]);
       expect(config).toMatchObject({

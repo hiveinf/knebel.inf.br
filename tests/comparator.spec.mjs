@@ -1,5 +1,10 @@
-import { test, expect } from './site.mjs';
-import { openWithFieldBefore } from './calculation-form.mjs';
+import { test, expect, GA4_DIR } from './site.mjs';
+import {
+  expectInvalidToolFields,
+  expectNoJsToolPage,
+  expectToolAnalytics,
+  openWithFieldBefore,
+} from './calculation-form.mjs';
 
 const pt = '/pt/comparador-de-ferramentas/';
 const en = '/en/software-migration-cost-calculator/';
@@ -8,25 +13,19 @@ test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('liga a consultoria ao exemplo da distribuidora, fórmula manual e contato nos dois idiomas', async ({ page }) => {
-    for (const [consulting, comparator, other] of [
-      ['/pt/consultoria-em-ti/', pt, en],
-      ['/en/it-consulting/', en, pt],
+    for (const [consulting, comparator] of [
+      ['/pt/consultoria-em-ti/', pt],
+      ['/en/it-consulting/', en],
     ]) {
       await page.goto(consulting);
       const link = page.locator(`article a[href="${comparator}"]`);
       await expect(link).toHaveCount(1);
       await link.click();
       await expect(page).toHaveURL(comparator);
-      const article = page.locator('main article');
-      await expect(article).toContainText(/400.+3[.,]600.+8[.,]400.+11[.,]600.+44/s);
-      await expect(article.locator('input:visible')).toHaveCount(0);
-      expect(await article.locator('#comparator').boundingBox()).toBeNull();
-      await expect(article.locator('a[href="#contato"]')).toBeVisible();
-      await expect(page.locator('nav a[hreflang]')).toHaveAttribute('href', other);
-      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
-      expect(graph.some(node => node['@type'] === 'Service')).toBe(false);
-      expect(graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).name)
-        .toBe(await article.locator('nav [aria-current=page]').textContent());
+      const article = await expectNoJsToolPage(page, {
+        formId: 'comparator',
+        exampleText: /400.+3[.,]600.+8[.,]400.+11[.,]600.+44/s,
+      });
       await article.locator(`a[href="${consulting}"]`).click();
       await expect(page).toHaveURL(consulting);
     }
@@ -89,68 +88,34 @@ test('trata empate e mensalidade igual ou maior sem payback automático', async 
 });
 
 test('rejeita entradas inválidas e foca no primeiro campo com erro', async ({ page }) => {
-  await page.goto(pt);
-  const compare = page.getByRole('button', { name: 'Comparar' });
-  for (const [id, invalid] of [
-    ['current-monthly', ''], ['current-adjust', '-50'], ['new-monthly', '1.200'], ['training-hours', '1e4'],
-  ]) {
-    const field = page.locator('#' + id);
-    await field.fill(invalid);
-    await compare.click();
-    await expect(field).toBeFocused();
-    await expect(field).toHaveAttribute('aria-invalid', 'true');
-    await expect(field).toHaveAccessibleDescription(/Informe/);
-    await expect(page.locator('output')).not.toContainText('NaN');
-    await field.fill('0');
-    await expect(field).toHaveAccessibleDescription('');
-    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
-  }
-  await compare.click();
-  await expect(page.locator('[aria-invalid=true]')).toHaveCount(0);
+  await expectInvalidToolFields(page, {
+    path: pt,
+    submitName: 'Comparar',
+    cases: [
+      ['current-monthly', ''], ['current-adjust', '-50'], ['new-monthly', '1.200'], ['training-hours', '1e4'],
+    ],
+    descriptionPattern: /Informe/,
+    validFor: () => '0',
+  });
+
+  await page.locator('#current-adjust').fill('');
+  await page.locator('#training-hours').fill('');
+  await page.getByRole('button', { name: 'Comparar' }).click();
+  await expect(page.locator('#current-adjust')).toBeFocused();
+  await expect(page.locator('#training-hours')).toHaveAttribute('aria-invalid', 'true');
 });
 
 test.describe('com GA4 configurado', () => {
-  test.use({ directory: '.astro/test-ga4' });
+  test.use({ directory: GA4_DIR });
 
   test('mede só a primeira comparação válida após aceite e não inclui os números', async ({ page }) => {
-    await page.route('https://www.googletagmanager.com/**', route =>
-      route.fulfill({ contentType: 'text/javascript', body: '' })
-    );
-    await page.goto(pt);
-    const monthly = page.locator('#current-monthly');
-    const compare = page.getByRole('button', { name: 'Comparar' });
-    const events = () => page.evaluate(() => (window.dataLayer ?? [])
-      .filter(args => args[0] === 'event').map(args => [...args]));
-
-    await monthly.fill('71234');
-    await compare.click();
-    expect(await events()).toEqual([]);
-
-    await page.getByRole('button', { name: 'Aceitar' }).click();
-    await monthly.fill('');
-    await compare.click();
-    await expect(monthly).toHaveAttribute('aria-invalid', 'true');
-    expect((await events()).map(event => event[1])).toEqual(['page_view']);
-
-    await page.getByRole('button', { name: 'Usar exemplo' }).click();
-    await expect(monthly).toHaveValue('400');
-    await expect(monthly).toHaveAccessibleDescription('');
-    await expect(page.locator('output')).toContainText(/8\.400.+11\.600.+3\.200.+44 meses/s, { useInnerText: true });
-    await monthly.fill('98765');
-    expect((await events()).map(event => event[1])).toEqual(['page_view']);
-
-    await monthly.press('Enter');
-    expect((await events()).map(event => event[1])).toEqual(['page_view', 'comparator_use']);
-    await compare.click();
-    expect((await events()).slice(1)).toEqual([['event', 'comparator_use', {
-      site_language: 'pt-BR', content_group: 'comparator', send_to: 'G-0000000000',
-    }]]);
-    expect(JSON.stringify(await events())).not.toMatch(/71234|98765/);
-    await expect(page).toHaveURL(pt);
-
-    await page.reload();
-    expect((await events()).map(event => event[1])).toEqual(['page_view']);
-    await compare.click();
-    expect((await events()).map(event => event[1])).toEqual(['page_view', 'comparator_use']);
+    await expectToolAnalytics(page, {
+      path: pt,
+      tool: 'comparator',
+      fieldId: 'current-monthly',
+      defaultValue: '400',
+      submitName: 'Comparar',
+      exampleOutput: /8\.400.+11\.600.+3\.200.+44 meses/s,
+    });
   });
 });

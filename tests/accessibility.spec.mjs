@@ -1,16 +1,17 @@
 import { globSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test, expect } from './site.mjs';
+import { test, expect, GA4_DIR } from './site.mjs';
 
 const require = createRequire(import.meta.url);
 const paths = [...globSync('*/**/index.html', { cwd: 'dist' }).map(file => '/' + file.replace(/index\.html$/, '')), '/404.html'];
 
-for (const [width, directory] of [[320, 'dist'], [768, '.astro/test-ga4'], [1366, 'dist']]) {
+for (const [width, directory] of [[320, 'dist'], [768, GA4_DIR], [1366, 'dist']]) {
   test.describe(`${width} px`, () => {
     test.use({ directory, viewport: { width, height: 800 }, reducedMotion: 'reduce' });
 
     test('as páginas não exigem rolagem horizontal e passam nas verificações do axe', async ({ page }) => {
       test.setTimeout(60000);
+      expect(paths.length).toBeGreaterThan(1);
       for (const path of paths) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
@@ -40,9 +41,10 @@ test('a primeira tabulação pula a navegação e o foco segue no conteúdo nos 
 });
 
 test.describe('texto ampliado no celular', () => {
-  test.use({ directory: '.astro/test-ga4', viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
+  test.use({ directory: GA4_DIR, viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
 
   test('mantém navegação, contato e decisões de privacidade dentro da tela a 200%', async ({ page }) => {
+    expect(paths.length).toBeGreaterThan(1);
     for (const path of paths) {
       await page.goto(path);
       await page.addStyleTag({ content: 'html { font-size: 200% }' });

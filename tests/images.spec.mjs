@@ -93,7 +93,11 @@ test('as páginas principais mantêm CLS <= 0,05 e LCP dentro do orçamento em l
       await page.goto(path, { waitUntil: 'load' });
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
+        await Promise.all(
+          [...document.images]
+            .filter(img => img.loading !== 'lazy' || img.complete)
+            .map(img => img.decode())
+        );
       });
       await expect.poll(() => page.evaluate(() => window.__vitals.lcp), { message: `${path} (${width}px) LCP` }).toBeGreaterThan(0);
       const vitals = await page.evaluate(() => window.__vitals);
