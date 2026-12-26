@@ -55,7 +55,6 @@ export function initSupportTriage() {
   const copyBtn = section.querySelector<HTMLButtonElement>('[data-triage-copy]')!;
   const mailtoLink = section.querySelector<HTMLAnchorElement>('[data-triage-mailto]')!;
   const resetBtn = section.querySelector<HTMLButtonElement>('[data-triage-reset]')!;
-  const status = section.querySelector<HTMLElement>('[role="status"]')!;
 
   const email = `${section.dataset.local!}@${section.dataset.domain!}`;
   const subject = section.dataset.subject!;
@@ -82,7 +81,6 @@ export function initSupportTriage() {
 
   function update() {
     const { text, empty, sensitive } = currentSummary();
-    status.textContent = '';
     alertEl.textContent = sensitive ? warningText : '';
     preview.textContent = empty ? emptyNote : text;
     const blocked = empty || sensitive;
@@ -101,19 +99,8 @@ export function initSupportTriage() {
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', update);
   form.addEventListener('change', update);
-
-  copyBtn.onclick = async () => {
-    const { text, empty, sensitive } = currentSummary();
-    if (empty || sensitive) return;
-    status.textContent = '';
-    try {
-      await navigator.clipboard.writeText(text);
-      status.textContent = copyBtn.dataset.success!;
-    } catch {
-      window.getSelection()?.selectAllChildren(preview);
-      status.textContent = copyBtn.dataset.manual!;
-    }
-  };
+  // Revalida os campos antes da cópia mesmo se o navegador os preencheu sem emitir input.
+  copyBtn.addEventListener('click', update, { capture: true });
 
   resetBtn.onclick = () => {
     form.reset();

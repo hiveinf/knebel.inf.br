@@ -28,6 +28,7 @@ test('copia o endereço visível sem assunto e o roteiro separado por linhas no 
     await expect(page.locator('#contato [role=status]')).toContainText(/copiado|copied/i);
     const questions = await page.locator('article li').allTextContents();
     await page.getByRole('button', { name: prompts }).click();
+    await expect(page.locator('.guide').getByRole('status')).toHaveText(/Perguntas copiadas|Questions copied/);
     expect(await page.evaluate(() => window.copies)).toEqual([address, questions.join('\n')]);
     await expect(page.locator('#contato a.general')).toHaveAttribute('href', /^mailto:.+\?subject=/);
     expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
@@ -41,6 +42,15 @@ test('seleciona o texto se a cópia for bloqueada e mantém o link de contato', 
   await expect(page.locator('#contato [role=status]')).toContainText('Use a opção Copiar');
   expect(await page.evaluate(() => window.getSelection().toString())).toBe('contato@knebel.inf.br');
   await expect(page.locator('a.general')).toHaveAttribute('href', 'mailto:contato@knebel.inf.br');
+});
+
+test('seleciona as perguntas para cópia manual mesmo sem a área de transferência', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/en/it-consulting/');
+  await page.getByRole('button', { name: 'Copy questions' }).click();
+  await expect(page.locator('article').getByRole('status')).toContainText('Use the Copy action');
+  const questions = await page.locator('article li').allTextContents();
+  expect(await page.evaluate(() => window.getSelection().toString())).toBe(questions.join('\n'));
 });
 
 test('não oferece a cópia de um endereço ainda oculto pelo proxy', async ({ page }) => {
@@ -57,12 +67,36 @@ test('não oferece a cópia de um endereço ainda oculto pelo proxy', async ({ p
 test.describe('com GA4 configurado', () => {
   test.use({ directory: '.astro/test-ga4' });
 
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://www.googletagmanager.com/**', route =>
+      route.fulfill({ contentType: 'text/javascript', body: '' })
+    );
+  });
+
+  test('ignora a confirmação atrasada de um endereço após outra tentativa recusada', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.firstCopy = Promise.withResolvers();
+      let attempts = 0;
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText: () => ++attempts === 1 ? window.firstCopy.promise : Promise.reject(),
+      } });
+    });
+    await page.goto('/en/');
+    await page.getByRole('button', { name: 'Accept' }).click();
+    const email = page.getByRole('button', { name: 'Copy email address' });
+    const status = page.locator('#contato').getByRole('status');
+    await email.click();
+    await email.click();
+    await expect(status).toContainText('Use the Copy action');
+    await page.evaluate(() => window.firstCopy.resolve());
+    expect(await page.evaluate(() => window.dataLayer.some(args => args[1] === 'email_copy'))).toBe(false);
+    await expect(status).toContainText('Use the Copy action');
+    expect(await page.evaluate(() => window.getSelection().toString())).toBe('contact@knebel.inf.br');
+  });
+
   for (const denied of [true, false]) {
     test(`após o aceite mede só a cópia bem-sucedida do endereço com permissão ${denied ? 'negada' : 'concedida'}`, async ({ page }) => {
       await fakeClipboard(page, denied);
-      await page.route('https://www.googletagmanager.com/**', route =>
-        route.fulfill({ contentType: 'text/javascript', body: '' })
-      );
       await page.goto('/en/custom-software/');
       const email = page.getByRole('button', { name: 'Copy email address' });
       expect(await email.count()).toBe(1);

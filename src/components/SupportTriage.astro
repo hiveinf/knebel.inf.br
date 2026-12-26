@@ -1,5 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
+import CopyScript from './CopyScript.astro';
 
 interface Props {
   t: UI['triage'];
@@ -10,6 +11,8 @@ interface Props {
 
 const { t, manualCopy, email, subject } = Astro.props;
 ---
+
+<CopyScript />
 
 <section
   id="support-triage"
@@ -26,7 +29,7 @@ const { t, manualCopy, email, subject } = Astro.props;
 >
   <h2>{t.heading}</h2>
   <p class="note">{t.note}</p>
-  <form autocomplete="off" novalidate aria-label={t.heading}>
+  <form id="triage-form" autocomplete="off" novalidate aria-label={t.heading}>
     <fieldset>
       <legend>{t.kindLegend}</legend>
       <label class="choice">
@@ -61,6 +64,8 @@ const { t, manualCopy, email, subject } = Astro.props;
   <div class="actions">
     <button
       type="button"
+      form="triage-form"
+      data-copy="triage-preview"
       data-triage-copy
       data-success={t.copied}
       data-manual={manualCopy}

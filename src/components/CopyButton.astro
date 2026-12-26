@@ -1,5 +1,6 @@
 ---
 import type { UI } from '../i18n/types';
+import CopyScript from './CopyScript.astro';
 
 interface Props {
   target: 'email' | 'questions';
@@ -9,10 +10,12 @@ interface Props {
 const { target, t } = Astro.props;
 ---
 
+<CopyScript />
+
 <div class="copy">
   <button
     type="button" hidden
-    data-copy={target}
+    data-copy={'copy-' + target}
     data-success={t[target].success}
     data-manual={t.manual}
   >
@@ -24,34 +27,6 @@ const { target, t } = Astro.props;
   </button>
   <span role="status"></span>
 </div>
-
-<script>
-  // Wait for deferred scripts, including the CDN's email decoder.
-  document.addEventListener('DOMContentLoaded', () => {
-    for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
-      const kind = button.dataset.copy!;
-      const target = document.getElementById('copy-' + kind)!;
-      const status = button.nextElementSibling!;
-      const text = kind === 'email'
-        ? target.textContent!.trim()
-        : Array.from(target.querySelectorAll('li'), li => li.textContent!.trim()).join('\n');
-      if (!text || (kind === 'email' && !/^[^\s@]+@knebel\.inf\.br$/.test(text))) continue;
-
-      button.hidden = false;
-      button.onclick = async () => {
-        status.textContent = '';
-        try {
-          await navigator.clipboard.writeText(text);
-          status.textContent = button.dataset.success!;
-          if (kind === 'email') document.dispatchEvent(new Event('email-copied'));
-        } catch {
-          window.getSelection()?.selectAllChildren(target);
-          status.textContent = button.dataset.manual!;
-        }
-      };
-    }
-  });
-</script>
 
 <style>
   .copy:has(button:not([hidden])) {
